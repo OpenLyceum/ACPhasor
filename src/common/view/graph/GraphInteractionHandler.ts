@@ -506,6 +506,8 @@ export class GraphInteractionHandler {
     });
 
     // Add mouse drag support for Y-axis panning
+    // Pointer-only: the focused plot's RichDragListener pans this axis with the up/down arrows
+    // (see setupPanControls), so the axis strip needs no keyboard path of its own.
     let mouseDragStartY: number | null = null;
     let mouseDragInitialYRange: Range | null = null;
 
@@ -692,6 +694,8 @@ export class GraphInteractionHandler {
     });
 
     // Add mouse drag support for X-axis panning
+    // Pointer-only: the focused plot's RichDragListener pans this axis with the left/right arrows
+    // (see setupPanControls), so the axis strip needs no keyboard path of its own.
     let mouseDragStartX: number | null = null;
     let mouseDragInitialXRange: Range | null = null;
 
