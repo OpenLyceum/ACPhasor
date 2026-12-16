@@ -6,20 +6,22 @@ four screens: Intro, Series RLC, Resonance, and Power. Screens 2–4 share
 
 ## Architecture Overview
 
+Entry point: `src/main.ts` imports `./brand.js` first (`main → brand → splash → assert → init`),
+registers all four screens, and wires Preferences (Visual: Projector Mode and Interactive
+Highlights; Simulation: `src/preferences/ACPhasorPreferencesNode.ts`; Language: dynamic locale).
+Theme, constants, namespace, and localized strings live in `src/ACPhasorColors.ts`,
+`src/ACPhasorConstants.ts`, `src/ACPhasorNamespace.ts`, and `src/i18n/StringManager.ts`
+(`strings_en.json`, `strings_es.json`, `strings_fr.json`).
+
 ```
-main.ts
-  ├─ IntroScreen              (single component + rotating phasor clock)
-  │    ├─ IntroModel
-  │    └─ IntroScreenView
-  ├─ SeriesRlcScreen          (series RLC + voltage / impedance triangles)
-  │    ├─ SeriesRlcModel
-  │    └─ SeriesRlcScreenView
-  ├─ ResonanceScreen          (frequency sweep + resonance-peak curves)
-  │    ├─ ResonanceModel
-  │    └─ ResonanceScreenView
-  └─ PowerScreen              (p(t) = v·i, real/reactive power, power factor)
-       ├─ PowerModel
-       └─ PowerScreenView
+src/intro/                    IntroScreen, IntroModel, IntroScreenView,
+                              IntroScreenSummaryContent, IntroKeyboardHelpContent
+src/series-rlc/               SeriesRlcScreen, SeriesRlcModel, SeriesRlcScreenView,
+                              SeriesRlcScreenSummaryContent, SeriesRlcKeyboardHelpContent
+src/resonance/                ResonanceScreen, ResonanceModel, ResonanceScreenView,
+                              ResonanceScreenSummaryContent, ResonanceKeyboardHelpContent
+src/power/                    PowerScreen, PowerModel, PowerScreenView,
+                              PowerScreenSummaryContent, PowerKeyboardHelpContent
 
 src/common/model/
   ├─ Phasor.ts                immutable A·cos(ωt+φ) over dot's Complex
@@ -27,7 +29,7 @@ src/common/model/
   ├─ ACSourceModel.ts         composable sinusoidal source
   └─ RlcCircuitModel.ts       series RLC loop shared by screens 2–4
                               (element voltages, Z, I, φ, f₀, Q, half-power band,
-                               off-frequency currentAmplitudeAt / phaseAt)
+                               off-frequency impedanceAt / currentAmplitudeAt / phaseAt)
 
 src/common/view/
   ├─ PhasorDiagramNode.ts     complex-plane backdrop; supplies the transform
@@ -38,17 +40,32 @@ src/common/view/
                               a trace may ride a DC offset and shade to zero in two colors
   ├─ FrequencyResponseNode.ts quantity vs. log frequency; operating-point marker,
                               f₀ line, half-power band
+  ├─ axisScale.ts             1–2–5 niceStep / formatTickValue shared by both charts
+  ├─ formatCaption.ts         caption formatting helper
   ├─ CircuitDiagramNode.ts    pictorial loop with flowing charge
-  ├─ ResistorNode / InductorNode / CapacitorNode / ACSourceNode
+  ├─ CircuitElementNode.ts    base terminal convention for pictorial elements
+  ├─ ResistorNode.ts, InductorNode.ts, CapacitorNode.ts, ACSourceNode.ts
   ├─ CircuitSymbols.ts        schematic R / L / C glyphs
-  ├─ ACPhasorNumberControl.ts      pre-themed NumberControl, linear or logarithmic
-  └─ ACPhasorReadout.ts            one "label + value badge" row
+  ├─ ACPhasorNumberControl.ts pre-themed NumberControl, linear or logarithmic
+  ├─ ACPhasorReadout.ts       one "label + value badge" row with PDOM paragraph
+  └─ graph/
+       ├─ ConfigurableGraph.ts      draggable/resizable/zoomable Y-vs-X explorer overlay
+       ├─ GraphControlsPanel.ts     axis combo boxes and zoom/reset controls
+       ├─ GraphDataManager.ts       rolling sample buffer, auto-scale, fading trail
+       ├─ GraphInteractionHandler.ts pointer, touch, wheel, and keyboard pan/move/resize
+       └─ PlottableProperty.ts      axis quantity descriptor
 
 src/common/
   ├─ ACPhasorScreenIcons.ts   home / nav icons for all four screens
-  ├─ ACPhasorPanel.ts              pre-themed panel (uses ACPhasorColors)
-  ├─ ACPhasorButtonOptions.ts      flat button / combo-box option bundles
-  └─ TimeModel.ts             composable play/pause + elapsed time
+  ├─ ACPhasorPanel.ts         pre-themed panel (uses ACPhasorColors)
+  ├─ ACPhasorButtonOptions.ts flat button / combo-box option bundles
+  ├─ ACPhasorFonts.ts         shared font definitions
+  └─ TimeModel.ts             composable play/pause + elapsed time (0.25×, 1×, 2×)
+
+src/preferences/
+  ├─ ACPhasorPreferencesModel.ts   simulation-preferences model shell (currently empty)
+  ├─ ACPhasorPreferencesNode.ts    Preferences → Simulation tab content
+  └─ acPhasorQueryParameters.ts    startup query-parameter registry (currently empty)
 ```
 
 Data flows Model → View through AXON `Property` objects. The view never integrates
@@ -59,12 +76,12 @@ physics; the model never imports scenery.
 | Screen | Purpose | State |
 |---|---|---|
 | Intro | Pick R, L, or C; rotating V/I phasor clock with the phase angle marked and each tip projected onto the real axis, beside a dual-trace v(t)/i(t) scope | Built |
-| Series RLC | Rotating voltage triangle and the static impedance triangle it is similar to, switchable between head-to-tail and common-origin, plus a scope and a resonance callout | Built |
+| Series RLC | Rotating voltage triangle and the static impedance triangle it is similar to, switchable between head-to-tail and common-origin, plus a scope, resonance callout, and toggleable `ConfigurableGraph` overlay | Built |
 | Resonance | Same RLC circuit across the frequency dial: stacked \|I\| and φ vs. log f (`FrequencyResponseNode`), f₀ and half-power band, impedance triangle, logarithmic auto-sweep (`isSweepingProperty`) | Built |
 | Power | Dual scopes for v/i and shaded p(t)=v·i (2ω swing on a P offset), power triangle P+jQ=S via `PhasorChainNode`, power-factor readout | Built |
 
 Resonance opens on dedicated element defaults (`RESONANCE_SCREEN_*` in
-`ACPhasorConstants.ts`) so Q is high enough for a visible peak. The sweep reads
+`src/ACPhasorConstants.ts`) so Q is high enough for a visible peak. The sweep reads
 progress back out of the frequency Property (log travel over
 `FREQUENCY_SWEEP_DURATION_S`), so grabbing the slider mid-sweep continues from
 wherever it was left. Power derives P, Q, S, and cos φ from the shared circuit’s
@@ -100,9 +117,44 @@ Breaking any of them shows up as the whole screen jittering once per cycle.
   velocity is the current. A capacitor cuts the loop and they queue against the plate,
   which makes the visible pile the stored charge.
 
-## Next steps
+## Accessibility and keyboard paths
 
-1. Preferences → Simulation is hidden until the sim has real preferences; add preferences
-   model/node hooks when needed.
-2. Optional: shaded regions under a `WaveformNode` trace beyond the two-color-to-zero
-   lobes already used on the Power screen.
+- **Screen summaries and PDOM order:** Each screen supplies its own
+  `*ScreenSummaryContent` subclass with live `currentDetailsContent` over model state,
+  a per-screen `*KeyboardHelpContent`, and explicit `pdomPlayAreaNode.pdomOrder` and
+  `pdomControlAreaNode.pdomOrder` (never setting `pdomOrder` on `ScreenView`).
+- **`ConfigurableGraph` keyboard paths (`src/common/view/graph/GraphInteractionHandler.ts`):**
+  - The plot area (`chartRectangle`) is focusable with a `RichDragListener` so arrow keys
+    (and Shift for fine steps) pan both X and Y ranges; the pointer-only X- and Y-axis
+    strip drag listeners therefore require no separate keyboard path of their own.
+  - The header bar is focusable with a `KeyboardListener` (arrow keys move the graph by
+    10 px per press).
+  - The bottom-right corner handle is focusable with a `KeyboardListener` (arrow keys
+    resize the graph by 10 px per press down to `200 × 150` px).
+
+## Disposal
+
+- Every model disposes its owned Properties in reverse construction order (derived leaves
+  before composed `TimeModel` / `ACSourceModel` / `RlcCircuitModel`, never disposing an
+  aliased Property twice).
+- Every view node that links external Properties exposes `dispose()` and releases its
+  listeners before `super.dispose()`. `ConfigurableGraph` dispose-chains
+  `GraphInteractionHandler` (which is listed under Compliance carve-outs in `AGENTS.md`).
+
+## Testing and tooling
+
+Requires Node `>=26`, TypeScript 7, Biome, Knip, and dependency-cruiser.
+
+- Physics and chart unit tests: `tests/TimeModel.test.ts`, `tests/Phasor.test.ts`,
+  `tests/Impedance.test.ts`, `tests/ACSourceModel.test.ts`, `tests/RlcCircuitModel.test.ts`,
+  `tests/IntroModel.test.ts`, `tests/SeriesRlcModel.test.ts`, `tests/ResonanceModel.test.ts`,
+  `tests/PowerModel.test.ts`, `tests/WaveformNode.test.ts`,
+  `tests/FrequencyResponseNode.test.ts`, `tests/ACPhasorNumberControl.test.ts`.
+- Disposal regression: `tests/memory-leak.test.ts` (`describeDisposalLeaks` for all models,
+  screen summaries, `CircuitDiagramNode`, `InductorNode`, `ResistorNode`, and
+  `GraphControlsPanel`, plus listener-detach assertions for `PhasorNode`,
+  `PhasorChainNode`, `PhaseArcNode`, `ConfigurableGraph`, `ACPhasorNumberControl`, and
+  `ACPhasorReadout`).
+- Soak, fuzz, and guard suites: `tests/soak/headless.soak.ts`,
+  `tests/soak/browser.spec.ts`, `tests/fuzz/fuzz.spec.ts`,
+  `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`.
