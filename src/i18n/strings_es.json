@@ -82,6 +82,11 @@
         "capacitance": "Capacitancia",
         "sourceVoltage": "Amplitud de la tensión de fuente",
         "frequency": "Frecuencia de la fuente"
+      },
+      "responses": {
+        "resistorSelected": "Resistencia conectada. La corriente está en fase con la tensión de la fuente.",
+        "inductorSelected": "Inductor conectado. La corriente se retrasa 90 grados respecto a la tensión de la fuente.",
+        "capacitorSelected": "Condensador conectado. La corriente se adelanta 90 grados a la tensión de la fuente."
       }
     },
     "seriesRlc": {
@@ -103,6 +108,13 @@
         "frequency": "Frecuencia de la fuente",
         "tipToTail": "Dibujar los fasores de tensión punta con cola",
         "graph": "Mostrar u ocultar el gráfico configurable"
+      },
+      "responses": {
+        "tipToTailChecked": "Fasores dispuestos punta con cola.",
+        "tipToTailUnchecked": "Fasores dibujados desde un origen común.",
+        "graphShown": "Gráfico configurable mostrado.",
+        "graphHidden": "Gráfico configurable ocultado.",
+        "resonanceReached": "Resonancia alcanzada: las reactancias se cancelan y la corriente está en fase con la tensión de la fuente."
       }
     },
     "resonance": {
@@ -123,6 +135,11 @@
         "sourceVoltage": "Amplitud de la tensión de fuente",
         "frequency": "Frecuencia de la fuente",
         "sweep": "Barrer la frecuencia de la fuente por todo su rango"
+      },
+      "responses": {
+        "sweepStarted": "Barrido de frecuencia iniciado.",
+        "sweepStopped": "Barrido de frecuencia detenido.",
+        "resonanceReached": "En resonancia: la impedancia es mínima y la corriente es máxima."
       }
     },
     "power": {
@@ -142,6 +159,9 @@
         "capacitance": "Capacitancia",
         "sourceVoltage": "Amplitud de la tensión de fuente",
         "frequency": "Frecuencia de la fuente"
+      },
+      "responses": {
+        "unityPowerFactor": "Factor de potencia unitario alcanzado: el circuito es resistivo y no se devuelve energía a la fuente."
       }
     },
     "graph": {

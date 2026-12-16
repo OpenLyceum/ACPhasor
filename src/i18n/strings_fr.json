@@ -82,6 +82,11 @@
         "capacitance": "Capacité",
         "sourceVoltage": "Amplitude de la tension de source",
         "frequency": "Fréquence de la source"
+      },
+      "responses": {
+        "resistorSelected": "Résistance connectée. Le courant est en phase avec la tension de source.",
+        "inductorSelected": "Bobine connectée. Le courant est en retard de 90 degrés sur la tension de source.",
+        "capacitorSelected": "Condensateur connecté. Le courant est en avance de 90 degrés sur la tension de source."
       }
     },
     "seriesRlc": {
@@ -103,6 +108,13 @@
         "frequency": "Fréquence de la source",
         "tipToTail": "Tracer les phaseurs de tension bout à bout",
         "graph": "Afficher ou masquer le graphique configurable"
+      },
+      "responses": {
+        "tipToTailChecked": "Phaseurs disposés bout à bout.",
+        "tipToTailUnchecked": "Phaseurs tracés depuis une origine commune.",
+        "graphShown": "Graphique configurable affiché.",
+        "graphHidden": "Graphique configurable masqué.",
+        "resonanceReached": "Résonance atteinte : les réactances s'annulent et le courant est en phase avec la tension de source."
       }
     },
     "resonance": {
@@ -123,6 +135,11 @@
         "sourceVoltage": "Amplitude de la tension de source",
         "frequency": "Fréquence de la source",
         "sweep": "Balayer la fréquence de la source sur toute sa plage"
+      },
+      "responses": {
+        "sweepStarted": "Balayage en fréquence démarré.",
+        "sweepStopped": "Balayage en fréquence arrêté.",
+        "resonanceReached": "À la résonance : l'impédance est minimale et le courant est maximal."
       }
     },
     "power": {
@@ -142,6 +159,9 @@
         "capacitance": "Capacité",
         "sourceVoltage": "Amplitude de la tension de source",
         "frequency": "Fréquence de la source"
+      },
+      "responses": {
+        "unityPowerFactor": "Facteur de puissance unitaire atteint : le circuit est résistif et aucune énergie n'est restituée à la source."
       }
     },
     "graph": {

@@ -22,6 +22,7 @@ import { HBox, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ACPhasorColors from "../../ACPhasorColors.js";
 import {
   AC_AMPLITUDE_RANGE_V,
@@ -271,6 +272,8 @@ export class SeriesRlcScreenView extends ScreenView {
         checkboxColor: ACPhasorColors.textColorProperty,
         checkboxColorBackground: ACPhasorColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.tipToTailStringProperty,
+        accessibleContextResponseChecked: a11y.responses.tipToTailCheckedStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.tipToTailUncheckedStringProperty,
       },
     );
     tipToTailCheckbox.left = diagramRow.left;
@@ -499,7 +502,7 @@ export class SeriesRlcScreenView extends ScreenView {
     this.graph.top = tipToTailCheckbox.bottom + 14;
     this.disposables.push(this.graph);
 
-    const graphToggleButton = new RectangularPushButton({
+    const graphToggleButton: RectangularPushButton = new RectangularPushButton({
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       content: new Text(labels.graphStringProperty, { font: CAPTION_FONT }),
       listener: () => {
@@ -508,6 +511,9 @@ export class SeriesRlcScreenView extends ScreenView {
         if (visible.value) {
           this.graph.clearData();
         }
+        graphToggleButton.addAccessibleContextResponse(
+          visible.value ? a11y.responses.graphShownStringProperty : a11y.responses.graphHiddenStringProperty,
+        );
       },
       accessibleName: a11y.controls.graphStringProperty,
     });
@@ -557,6 +563,15 @@ export class SeriesRlcScreenView extends ScreenView {
           this.scope.setTrace(CURRENT_TRACE, current.amplitude, angularFrequency, current.phase),
       ),
     );
+
+    const resonanceUtterance = new Utterance({ alert: a11y.responses.resonanceReachedStringProperty });
+    const resonanceResponseListener = (atResonance: boolean) => {
+      if (atResonance) {
+        this.addAccessibleContextResponse(resonanceUtterance);
+      }
+    };
+    model.isAtResonanceProperty.lazyLink(resonanceResponseListener);
+    this.disposables.push({ dispose: () => model.isAtResonanceProperty.unlink(resonanceResponseListener) });
 
     // Traversal order, split into the standard play-area and control-area
     // regions so screen readers can jump between them.

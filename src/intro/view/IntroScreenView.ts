@@ -19,6 +19,7 @@ import { type Node, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { RectangularRadioButtonGroup } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ACPhasorColors from "../../ACPhasorColors.js";
 import {
   AC_AMPLITUDE_RANGE_V,
@@ -418,6 +419,19 @@ export class IntroScreenView extends ScreenView {
           this.scope.setTrace(CURRENT_TRACE, current.amplitude, angularFrequency, current.phase),
       ),
     );
+
+    const elementUtterance = new Utterance();
+    const elementResponseListener = (type: CircuitElementType) => {
+      elementUtterance.alert =
+        type === "resistor"
+          ? a11y.responses.resistorSelectedStringProperty.value
+          : type === "inductor"
+            ? a11y.responses.inductorSelectedStringProperty.value
+            : a11y.responses.capacitorSelectedStringProperty.value;
+      componentGroup.addAccessibleContextResponse(elementUtterance);
+    };
+    model.elementTypeProperty.lazyLink(elementResponseListener);
+    this.disposables.push({ dispose: () => model.elementTypeProperty.unlink(elementResponseListener) });
 
     // Traversal order, split into the standard play-area and control-area
     // regions so screen readers can jump between them.

@@ -28,6 +28,7 @@ import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import ACPhasorColors from "../../ACPhasorColors.js";
 import {
   AC_AMPLITUDE_RANGE_V,
@@ -453,6 +454,15 @@ export class PowerScreenView extends ScreenView {
           this.powerScope.setTrace(POWER_TRACE, apparent, 2 * angularFrequency, voltage.phase + current.phase, real),
       ),
     );
+
+    const unityUtterance = new Utterance({ alert: a11y.responses.unityPowerFactorStringProperty });
+    const unityResponseListener = (atResonance: boolean) => {
+      if (atResonance) {
+        this.addAccessibleContextResponse(unityUtterance);
+      }
+    };
+    circuit.isAtResonanceProperty.lazyLink(unityResponseListener);
+    this.disposables.push({ dispose: () => circuit.isAtResonanceProperty.unlink(unityResponseListener) });
 
     // Traversal order, split into the standard play-area and control-area
     // regions so screen readers can jump between them.

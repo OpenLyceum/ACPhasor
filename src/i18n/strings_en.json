@@ -82,6 +82,11 @@
         "capacitance": "Capacitance",
         "sourceVoltage": "Source voltage amplitude",
         "frequency": "Source frequency"
+      },
+      "responses": {
+        "resistorSelected": "Resistor connected. Current is in phase with source voltage.",
+        "inductorSelected": "Inductor connected. Current lags source voltage by 90 degrees.",
+        "capacitorSelected": "Capacitor connected. Current leads source voltage by 90 degrees."
       }
     },
     "seriesRlc": {
@@ -103,6 +108,13 @@
         "frequency": "Source frequency",
         "tipToTail": "Draw the voltage phasors tip to tail",
         "graph": "Show or hide the configurable graph"
+      },
+      "responses": {
+        "tipToTailChecked": "Phasors arranged tip to tail.",
+        "tipToTailUnchecked": "Phasors drawn from a common origin.",
+        "graphShown": "Configurable graph shown.",
+        "graphHidden": "Configurable graph hidden.",
+        "resonanceReached": "Resonance reached: reactances cancel and current is in phase with source voltage."
       }
     },
     "resonance": {
@@ -123,6 +135,11 @@
         "sourceVoltage": "Source voltage amplitude",
         "frequency": "Source frequency",
         "sweep": "Sweep the source frequency across its range"
+      },
+      "responses": {
+        "sweepStarted": "Frequency sweep started.",
+        "sweepStopped": "Frequency sweep stopped.",
+        "resonanceReached": "At resonance: impedance is minimum and current is maximum."
       }
     },
     "power": {
@@ -142,6 +159,9 @@
         "capacitance": "Capacitance",
         "sourceVoltage": "Source voltage amplitude",
         "frequency": "Source frequency"
+      },
+      "responses": {
+        "unityPowerFactor": "Unity power factor reached: circuit is resistive and no energy returns to the source."
       }
     },
     "graph": {

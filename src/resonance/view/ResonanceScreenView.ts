@@ -28,6 +28,7 @@ import { HBox, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { RectangularPushButton } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import ACPhasorColors from "../../ACPhasorColors.js";
 import {
   AC_AMPLITUDE_RANGE_V,
@@ -402,6 +403,26 @@ export class ResonanceScreenView extends ScreenView {
           this.currentCurve.setBand(lower, upper);
         },
       ),
+    );
+
+    const sweepUtterance = new Utterance();
+    const sweepResponseListener = (isSweeping: boolean) => {
+      sweepUtterance.alert = isSweeping
+        ? a11y.responses.sweepStartedStringProperty.value
+        : a11y.responses.sweepStoppedStringProperty.value;
+      sweepButton.addAccessibleContextResponse(sweepUtterance);
+    };
+    model.isSweepingProperty.lazyLink(sweepResponseListener);
+    const resonanceUtterance = new Utterance({ alert: a11y.responses.resonanceReachedStringProperty });
+    const resonanceResponseListener = (atResonance: boolean) => {
+      if (atResonance) {
+        this.addAccessibleContextResponse(resonanceUtterance);
+      }
+    };
+    model.isAtResonanceProperty.lazyLink(resonanceResponseListener);
+    this.disposables.push(
+      { dispose: () => model.isSweepingProperty.unlink(sweepResponseListener) },
+      { dispose: () => model.isAtResonanceProperty.unlink(resonanceResponseListener) },
     );
 
     // Traversal order, split into the standard play-area and control-area
