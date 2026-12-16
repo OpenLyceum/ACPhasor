@@ -147,6 +147,8 @@
       }
     },
     "graph": {
+      "xAxis": "Axe horizontal",
+      "yAxis": "Axe vertical",
       "rescale": "Ajuster aux données",
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",

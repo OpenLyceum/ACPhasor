@@ -76,6 +76,7 @@ export class GraphControlsPanel {
    * Create title panel with "(Y vs X)" format where Y and X are combo boxes
    */
   public createTitlePanel(listParent: Node): Node {
+    const a11y = StringManager.getInstance().getGraphA11yStrings();
     const xItems = this.availableProperties.map((prop) => ({
       value: prop,
       createNode: () =>
@@ -87,6 +88,7 @@ export class GraphControlsPanel {
     }));
 
     const xComboBox = new ComboBox(this.xPropertyProperty, xItems, listParent, {
+      accessibleName: a11y.xAxisStringProperty,
       cornerRadius: COMBO_BOX_CORNER_RADIUS,
       xMargin: COMBO_BOX_X_MARGIN,
       yMargin: COMBO_BOX_Y_MARGIN,
@@ -104,6 +106,7 @@ export class GraphControlsPanel {
     }));
 
     const yComboBox = new ComboBox(this.yPropertyProperty, yItems, listParent, {
+      accessibleName: a11y.yAxisStringProperty,
       cornerRadius: COMBO_BOX_CORNER_RADIUS,
       xMargin: COMBO_BOX_X_MARGIN,
       yMargin: COMBO_BOX_Y_MARGIN,

@@ -147,6 +147,8 @@
       }
     },
     "graph": {
+      "xAxis": "Horizontal axis",
+      "yAxis": "Vertical axis",
       "rescale": "Rescale to fit the data",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
