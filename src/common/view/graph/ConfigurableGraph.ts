@@ -601,7 +601,7 @@ export class ConfigurableGraph extends Node {
 
   /**
    * Release everything this graph holds: the pointer listeners, the combo boxes
-   * and their derived Properties, and its own axis-selection state. The
+   * and their derived Properties, its content nodes, and its own axis-selection state. The
    * {@link PlottableProperty} list it was given is only ever sampled, never
    * linked, so those model Properties are left alone.
    */
@@ -609,6 +609,10 @@ export class ConfigurableGraph extends Node {
     this.interactionHandler.dispose();
     this.controlsPanel.dispose();
     this.headerBar.dispose();
+    // Everything else in the graph: the zoom/pan buttons are named by global a11y strings
+    // and call back into this graph, and the chart, tick and label nodes are painted with
+    // global colors. Left undisposed, those globals keep the whole graph reachable.
+    this.graphContentNode.disposeSubtree();
     this.graphVisibleProperty.dispose();
     this.isDraggingProperty.dispose();
     this.isResizingProperty.dispose();

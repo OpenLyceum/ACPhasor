@@ -350,9 +350,7 @@ state and add `accessibleName`s to every interactive node. Full convention and c
 
 ## Compliance carve-outs
 
-- `memory-leak:GraphInteractionHandler`: ChartTransform/ChartRectangle/tick/header wiring is only assembled inside `ConfigurableGraph`, which already dispose-chains the handler.
-
-Baton's compliance check passes. Other documented deviations:
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations. Design decisions below explains its deliberate departures from fleet conventions.
 
 ## Design decisions
 

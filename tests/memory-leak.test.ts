@@ -54,6 +54,7 @@ const graphPlotA: PlottableProperty = { name: "Frequency", property: new Propert
 const graphPlotB: PlottableProperty = { name: "Current", property: new Property(0.2), unit: "A" };
 const graphXProperty = new Property(graphPlotA);
 const graphYProperty = new Property(graphPlotB);
+const graphListParent = new Node();
 
 function createAndDisposeTimeModel(): WeakRef<object> {
   const model = new TimeModel();
@@ -446,5 +447,13 @@ describeDisposalLeaks([
     name: "GraphControlsPanel",
     create: () => new GraphControlsPanel([graphPlotA, graphPlotB], graphXProperty, graphYProperty, 300),
     keepAlive: () => [graphXProperty, graphYProperty, graphPlotA.property, graphPlotB.property],
+  },
+  {
+    // ConfigurableGraph builds its GraphInteractionHandler (drag, resize, header and
+    // tick wiring) and disposes it in its own dispose().
+    // memory-leak-covers: GraphInteractionHandler (built and disposed by ConfigurableGraph)
+    name: "ConfigurableGraph",
+    create: () => new ConfigurableGraph([graphPlotA, graphPlotB], graphPlotA, graphPlotB, 300, 200, graphListParent),
+    keepAlive: () => [graphPlotA.property, graphPlotB.property, graphListParent],
   },
 ]);
