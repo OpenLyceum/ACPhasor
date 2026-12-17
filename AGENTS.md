@@ -354,6 +354,10 @@ state and add `accessibleName`s to every interactive node. Full convention and c
 
 Baton's compliance check passes. Other documented deviations:
 
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - **Math-notation axis labels are not localized.** `PhasorDiagramNode`'s `"Re"` / `"Im"`,
   `WaveformNode`'s `"t (s)"` and `FrequencyResponseNode`'s `"f (Hz)"` are quantity symbols
   and SI units, the same notation as the `"V"` / `"I"` / `"V<sub>R</sub>"` phasor labels
