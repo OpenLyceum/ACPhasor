@@ -90,7 +90,7 @@ export class ResonanceScreenView extends ScreenView {
     super(options);
 
     this.model = model;
-    const labels = StringManager.getInstance().getLabels();
+    const labels = StringManager.getInstance().getLabelStrings();
     const a11y = StringManager.getInstance().getResonanceA11yStrings();
 
     this.addChild(

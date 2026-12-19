@@ -114,12 +114,12 @@ export class GraphControlsPanel {
     });
 
     // Create title in format "(Y vs X)"
-    const leftParen = new Text(StringManager.getInstance().getLabels().graphTitleOpenStringProperty, {
+    const leftParen = new Text(StringManager.getInstance().getLabelStrings().graphTitleOpenStringProperty, {
       font: TITLE_FONT,
       fill: ACPhasorColors.textColorProperty,
     });
 
-    const vsStringProperty = StringManager.getInstance().getLabels().vsStringProperty;
+    const vsStringProperty = StringManager.getInstance().getLabelStrings().vsStringProperty;
     const paddedVsProperty = new DerivedProperty([vsStringProperty], (vs: string) => ` ${vs} `);
     const vsText = new Text(paddedVsProperty, {
       font: TITLE_FONT,
@@ -127,7 +127,7 @@ export class GraphControlsPanel {
     });
     this.disposables.push(xComboBox, yComboBox, vsText, paddedVsProperty);
 
-    const rightParen = new Text(StringManager.getInstance().getLabels().graphTitleCloseStringProperty, {
+    const rightParen = new Text(StringManager.getInstance().getLabelStrings().graphTitleCloseStringProperty, {
       font: TITLE_FONT,
       fill: ACPhasorColors.textColorProperty,
     });

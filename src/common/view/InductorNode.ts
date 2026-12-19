@@ -249,7 +249,7 @@ export class InductorNode extends CircuitElementNode {
     // The letter clears the widest the field can ever get, so a rising current
     // never crowds it.
     this.addChild(
-      new Text(StringManager.getInstance().getLabels().inductorSymbolStringProperty, {
+      new Text(StringManager.getInstance().getLabelStrings().inductorSymbolStringProperty, {
         font: ELEMENT_SYMBOL_FONT,
         fill: ACPhasorColors.inductorColorProperty,
         centerX: 0,

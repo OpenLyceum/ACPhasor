@@ -189,7 +189,7 @@ export class CapacitorNode extends CircuitElementNode {
     }
 
     this.addChild(
-      new Text(StringManager.getInstance().getLabels().capacitorSymbolStringProperty, {
+      new Text(StringManager.getInstance().getLabelStrings().capacitorSymbolStringProperty, {
         font: ELEMENT_SYMBOL_FONT,
         fill: ACPhasorColors.capacitorColorProperty,
         centerX: 0,

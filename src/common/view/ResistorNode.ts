@@ -233,7 +233,7 @@ export class ResistorNode extends CircuitElementNode {
 
     // Letter label above the part.
     this.addChild(
-      new Text(StringManager.getInstance().getLabels().resistorSymbolStringProperty, {
+      new Text(StringManager.getInstance().getLabelStrings().resistorSymbolStringProperty, {
         font: ELEMENT_SYMBOL_FONT,
         fill: ACPhasorColors.resistorColorProperty,
         centerX: 0,

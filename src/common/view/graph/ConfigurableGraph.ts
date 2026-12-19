@@ -480,7 +480,7 @@ export class ConfigurableGraph extends Node {
   private createAxisLabelStringProperty(
     propertyProperty: TReadOnlyProperty<PlottableProperty>,
   ): TReadOnlyProperty<string> {
-    const patternProperty = StringManager.getInstance().getLabels().axisLabelWithUnitPatternStringProperty;
+    const patternProperty = StringManager.getInstance().getLabelStrings().axisLabelWithUnitPatternStringProperty;
     const nameProperties = this.availableProperties
       .map((plottable) => plottable.name)
       .filter((name): name is TReadOnlyProperty<string> => typeof name !== "string");
