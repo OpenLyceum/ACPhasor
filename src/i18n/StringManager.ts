@@ -91,7 +91,7 @@ export class StringManager {
   }
 
   /** Shared control labels and value-format patterns used across screens. */
-  public getLabels() {
+  public getLabelStrings() {
     return stringProperties.labels;
   }
 
@@ -118,6 +118,11 @@ export class StringManager {
   /** Accessible names and help for the configurable graph's controls. */
   public getGraphA11yStrings() {
     return stringProperties.a11y.graph;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

@@ -380,7 +380,7 @@ export class CircuitDiagramNode extends Node {
     );
     this.addChild(this.currentArrow);
     this.addChild(
-      new Text(StringManager.getInstance().getLabels().currentSymbolStringProperty, {
+      new Text(StringManager.getInstance().getLabelStrings().currentSymbolStringProperty, {
         font: SYMBOL_FONT,
         fill: wireColor,
         left: this.arrowCenterX + CURRENT_ARROW_LENGTH / 2 + 6,

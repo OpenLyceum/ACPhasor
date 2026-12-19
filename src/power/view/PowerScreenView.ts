@@ -92,7 +92,7 @@ export class PowerScreenView extends ScreenView {
     super(options);
 
     this.model = model;
-    const labels = StringManager.getInstance().getLabels();
+    const labels = StringManager.getInstance().getLabelStrings();
     const a11y = StringManager.getInstance().getPowerA11yStrings();
     const circuit = model.circuit;
 

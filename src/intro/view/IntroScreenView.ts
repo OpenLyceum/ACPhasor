@@ -100,7 +100,7 @@ export class IntroScreenView extends ScreenView {
     super(options);
 
     this.model = model;
-    const labels = StringManager.getInstance().getLabels();
+    const labels = StringManager.getInstance().getLabelStrings();
     const a11y = StringManager.getInstance().getIntroA11yStrings();
 
     this.addChild(

@@ -17,7 +17,7 @@ export function formatValueWithUnits(value: string, units: string | null): strin
   if (units === null || units === "") {
     return value;
   }
-  const labels = StringManager.getInstance().getLabels();
+  const labels = StringManager.getInstance().getLabelStrings();
   return units === DEGREES
     ? StringUtils.fillIn(labels.degreesPatternStringProperty.value, { value: value })
     : StringUtils.fillIn(labels.valueUnitsPatternStringProperty.value, { value: value, units: units });
@@ -25,7 +25,7 @@ export function formatValueWithUnits(value: string, units: string | null): strin
 
 /** "|I| 0.43 A": a quantity's symbol followed by its value. */
 export function formatSymbolValue(symbol: string, value: string): string {
-  return StringUtils.fillIn(StringManager.getInstance().getLabels().symbolValuePatternStringProperty.value, {
+  return StringUtils.fillIn(StringManager.getInstance().getLabelStrings().symbolValuePatternStringProperty.value, {
     symbol: symbol,
     value: value,
   });
