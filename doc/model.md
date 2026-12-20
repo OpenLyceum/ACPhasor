@@ -1,8 +1,9 @@
-# Model - AC Phasor
+# AC Phasor — Model
 
-Educator-facing description of the physics.
+Educator-facing description of the physics. Architecture and design rationale are in
+[implementation-notes.md](./implementation-notes.md).
 
-## Goal
+## Overview
 
 Help learners connect time-domain AC signals on R, L, and C to rotating phasors in
 the complex plane, for single components and for series RLC circuits.
@@ -70,7 +71,7 @@ because the phase is what the learner is looking at (it is the angle of the
 triangles) and because it is scale-free — a band in ohms means something quite
 different at R = 1 than at R = 100.
 
-## Simplifications
+## Simplifications and assumptions
 
 - Components are ideal: no winding resistance, no dielectric leakage, no parasitics.
 - The source phase is fixed at zero; it is the reference every other phase is measured
@@ -79,3 +80,10 @@ different at R = 1 than at R = 100.
   response you would see in the first few cycles after closing the circuit — are not.
 - Values are far from laboratory scale (farads and henries rather than microfarads and
   millihenries) so that the resulting frequencies are slow enough to watch.
+
+## References
+
+- Charles K. Alexander & Matthew N. O. Sadiku, *Fundamentals of Electric Circuits*, sinusoidal
+  steady-state, phasor, AC power and series resonance chapters.
+- Paul Horowitz & Winfield Hill, *The Art of Electronics*, 3rd ed. (Cambridge University Press,
+  2015), Ch. 1 (complex impedance and RLC networks).

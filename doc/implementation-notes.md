@@ -1,10 +1,11 @@
-# Implementation Notes - AC Phasor
+# AC Phasor — Implementation Notes
 
 An AC phasor simulation with resistor (R), inductor (L), and capacitor (C) across
 four screens: Intro, Series RLC, Resonance, and Power. Screens 2–4 share
-`RlcCircuitModel` for the series loop.
+`RlcCircuitModel` for the series loop. Educator-facing physics and ranges are in
+[model.md](./model.md).
 
-## Architecture Overview
+## Architecture
 
 Entry point: `src/main.ts` imports `./brand.js` first (`main → brand → splash → assert → init`),
 registers all four screens, and wires Preferences (Visual: Projector Mode and Interactive
@@ -87,7 +88,9 @@ progress back out of the frequency Property (log travel over
 wherever it was left. Power derives P, Q, S, and cos φ from the shared circuit’s
 peak V, I, and φ; amplitudes are peak throughout, hence the factors of ½.
 
-## Invariants worth preserving
+## Key design decisions
+
+### Layout-stability invariants
 
 Three pieces of this codebase exist to stop the layout moving while the physics does.
 Breaking any of them shows up as the whole screen jittering once per cycle.
@@ -105,7 +108,7 @@ Breaking any of them shows up as the whole screen jittering once per cycle.
 
 `tests/WaveformNode.test.ts` guards the first of these directly.
 
-## Two decorations that carry the physics
+### Two decorations that carry the physics
 
 - **The inductor's field loops** (`InductorNode.setFluxState`) sit at radius
   `inner + (k + |i|/i_peak)·spacing`. Their *position* is therefore the field and their
@@ -139,22 +142,18 @@ Breaking any of them shows up as the whole screen jittering once per cycle.
   aliased Property twice).
 - Every view node that links external Properties exposes `dispose()` and releases its
   listeners before `super.dispose()`. `ConfigurableGraph` dispose-chains
-  `GraphInteractionHandler` (which is listed under Compliance carve-outs in `AGENTS.md`).
+  `GraphInteractionHandler`.
 
-## Testing and tooling
+## Testing
 
-Requires Node `>=26`, TypeScript 7, Biome, Knip, and dependency-cruiser.
-
-- Physics and chart unit tests: `tests/TimeModel.test.ts`, `tests/Phasor.test.ts`,
-  `tests/Impedance.test.ts`, `tests/ACSourceModel.test.ts`, `tests/RlcCircuitModel.test.ts`,
-  `tests/IntroModel.test.ts`, `tests/SeriesRlcModel.test.ts`, `tests/ResonanceModel.test.ts`,
-  `tests/PowerModel.test.ts`, `tests/WaveformNode.test.ts`,
-  `tests/FrequencyResponseNode.test.ts`, `tests/ACPhasorNumberControl.test.ts`.
+- Physics and chart unit tests: `tests/Phasor.test.ts`, `tests/Impedance.test.ts`,
+  `tests/ACSourceModel.test.ts`, `tests/RlcCircuitModel.test.ts`, `tests/IntroModel.test.ts`,
+  `tests/SeriesRlcModel.test.ts`, `tests/ResonanceModel.test.ts`, `tests/PowerModel.test.ts`,
+  `tests/WaveformNode.test.ts` (including frozen-bounds stability),
+  `tests/FrequencyResponseNode.test.ts`, `tests/ACPhasorNumberControl.test.ts`, and
+  `tests/TimeModel.test.ts`.
 - Disposal regression: `tests/memory-leak.test.ts` (`describeDisposalLeaks` for all models,
-  screen summaries, `CircuitDiagramNode`, `InductorNode`, `ResistorNode`, and
-  `GraphControlsPanel`, plus listener-detach assertions for `PhasorNode`,
-  `PhasorChainNode`, `PhaseArcNode`, `ConfigurableGraph`, `ACPhasorNumberControl`, and
-  `ACPhasorReadout`).
-- Soak, fuzz, and guard suites: `tests/soak/headless.soak.ts`,
-  `tests/soak/browser.spec.ts`, `tests/fuzz/fuzz.spec.ts`,
-  `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`.
+  screen summaries, `CircuitDiagramNode`, `InductorNode`, `ResistorNode`,
+  `GraphControlsPanel`, and `GraphInteractionHandler`, plus listener-detach assertions for
+  `PhasorNode`, `PhasorChainNode`, `PhaseArcNode`, `ConfigurableGraph`,
+  `ACPhasorNumberControl`, and `ACPhasorReadout`).
