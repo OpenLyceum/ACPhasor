@@ -51,6 +51,7 @@ import { PhasorDiagramNode } from "../../common/view/PhasorDiagramNode.js";
 import { PhasorNode } from "../../common/view/PhasorNode.js";
 import { WaveformNode } from "../../common/view/WaveformNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { ACPhasorPreferencesModel } from "../../preferences/ACPhasorPreferencesModel.js";
 import type { IntroModel } from "../model/IntroModel.js";
 import { IntroScreenSummaryContent } from "./IntroScreenSummaryContent.js";
 
@@ -90,7 +91,11 @@ export class IntroScreenView extends ScreenView {
   /** Everything linking a model Property, released in {@link dispose}. */
   private readonly disposables: { dispose(): void }[] = [];
 
-  public constructor(model: IntroModel, providedOptions?: IntroScreenViewOptions) {
+  public constructor(
+    model: IntroModel,
+    preferences: ACPhasorPreferencesModel,
+    providedOptions?: IntroScreenViewOptions,
+  ) {
     const options = optionize<IntroScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
         screenSummaryContent: new IntroScreenSummaryContent(model),
@@ -136,17 +141,20 @@ export class IntroScreenView extends ScreenView {
     });
     diagram.addChild(phaseArc);
     // The dashed drop from each tip to the real axis lands at that phasor's
-    // instantaneous value — the same number the scope is plotting below.
+    // instantaneous value — the same number the scope is plotting below. The
+    // "show projections" preference hides both.
     const voltagePhasorNode = new PhasorNode(this.displayVoltageProperty, diagram.modelViewTransform, {
       fill: ACPhasorColors.textColorProperty,
       labelString: "V",
       showProjection: "real",
+      projectionVisibleProperty: preferences.showProjectionsProperty,
     });
     diagram.addChild(voltagePhasorNode);
     const currentPhasorNode = new PhasorNode(this.displayCurrentProperty, diagram.modelViewTransform, {
       fill: currentColorProperty,
       labelString: "I",
       showProjection: "real",
+      projectionVisibleProperty: preferences.showProjectionsProperty,
     });
     diagram.addChild(currentPhasorNode);
     this.disposables.push(

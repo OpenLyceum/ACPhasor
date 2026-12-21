@@ -57,6 +57,7 @@ import { PhasorDiagramNode } from "../../common/view/PhasorDiagramNode.js";
 import { PhasorNode } from "../../common/view/PhasorNode.js";
 import { WaveformNode } from "../../common/view/WaveformNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import acPhasorQueryParameters from "../../preferences/acPhasorQueryParameters.js";
 import type { SeriesRlcModel } from "../model/SeriesRlcModel.js";
 import { SeriesRlcScreenSummaryContent } from "./SeriesRlcScreenSummaryContent.js";
 
@@ -138,7 +139,7 @@ export class SeriesRlcScreenView extends ScreenView {
     );
 
     /** True draws both triangles head to tail; false collapses them to the origin. */
-    const tipToTailProperty = new BooleanProperty(true);
+    const tipToTailProperty = new BooleanProperty(acPhasorQueryParameters.tipToTail);
     this.tipToTailProperty = tipToTailProperty;
     this.disposables.push(tipToTailProperty);
 

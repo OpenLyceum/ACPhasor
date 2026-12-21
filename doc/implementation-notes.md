@@ -64,9 +64,9 @@ src/common/
   └─ TimeModel.ts             composable play/pause + elapsed time (0.25×, 1×, 2×)
 
 src/preferences/
-  ├─ ACPhasorPreferencesModel.ts   simulation-preferences model shell (currently empty)
+  ├─ ACPhasorPreferencesModel.ts   showProjectionsProperty (from ?showProjections)
   ├─ ACPhasorPreferencesNode.ts    Preferences → Simulation tab content
-  └─ acPhasorQueryParameters.ts    startup query-parameter registry (currently empty)
+  └─ acPhasorQueryParameters.ts    startup query-parameter registry
 ```
 
 Data flows Model → View through AXON `Property` objects. The view never integrates
@@ -87,6 +87,18 @@ progress back out of the frequency Property (log travel over
 `FREQUENCY_SWEEP_DURATION_S`), so grabbing the slider mid-sweep continues from
 wherever it was left. Power derives P, Q, S, and cos φ from the shared circuit’s
 peak V, I, and φ; amplitudes are peak throughout, hence the factors of ½.
+
+## Query parameters and preferences
+
+Declared and documented in `src/preferences/acPhasorQueryParameters.ts`; all are `public`.
+
+| Parameter | Type (default) | Effect | Live preference? |
+|---|---|---|---|
+| `showProjections` | boolean (`true`) | The dashed drop from each phasor tip onto the real axis on the Intro screen's phasor clock. `IntroScreenView` passes `showProjectionsProperty` to both `PhasorNode`s as `projectionVisibleProperty`. | Yes: Preferences → Simulation checkbox |
+| `tipToTail` | boolean (`true`) | Initial (and Reset All) state of the Series RLC "Tip to tail" checkbox, read by `SeriesRlcScreenView`. `false` opens on the common-origin view. | No: the play-area checkbox is the runtime control |
+
+`main.ts` builds one `ACPhasorPreferencesModel` and passes it positionally to `IntroScreen`.
+Reset All does not touch preferences.
 
 ## Key design decisions
 

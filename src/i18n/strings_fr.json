@@ -183,6 +183,7 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "showProjections": "Projeter la pointe des phaseurs sur l'axe réel (Intro)"
   }
 }

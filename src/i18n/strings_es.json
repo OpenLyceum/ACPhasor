@@ -183,6 +183,7 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "showProjections": "Proyectar la punta de los fasores sobre el eje real (Introducción)"
   }
 }

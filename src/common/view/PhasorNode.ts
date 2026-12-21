@@ -76,6 +76,8 @@ type PhasorNodeSelfOptions = {
    * the instantaneous value of A·cos(ωt + φ).
    */
   showProjection?: PhasorProjection;
+  /** Shows or hides the projection line live; null keeps it always shown. */
+  projectionVisibleProperty?: TReadOnlyProperty<boolean> | null;
 };
 
 type PhasorNodeArrowOptions = Omit<ArrowNodeOptions, "fill" | "stroke">;
@@ -92,6 +94,8 @@ export class PhasorNode extends Node {
   private readonly ownedTailProperty: Property<Vector2> | null;
   /** The stand-in keep-away point this node created, if it was not given one. */
   private readonly ownedAwayFromProperty: Property<Vector2 | null> | null;
+  /** Holds the projection line, if any, and carries `projectionVisibleProperty`. */
+  private readonly projectionLayer: Node | null;
 
   public constructor(
     phasorProperty: TReadOnlyProperty<Phasor>,
@@ -108,6 +112,7 @@ export class PhasorNode extends Node {
         labelTieBreakSide: 1 as 1 | -1,
         tailProperty: null as TReadOnlyProperty<Vector2> | null,
         showProjection: "none" as PhasorProjection,
+        projectionVisibleProperty: null as TReadOnlyProperty<boolean> | null,
         tailWidth: 3,
         headWidth: 12,
         headHeight: 12,
@@ -130,8 +135,16 @@ export class PhasorNode extends Node {
             lineDash: [3, 3],
             opacity: 0.7,
           });
-    if (projectionLine) {
-      this.addChild(projectionLine);
+    // The zero-amplitude rule below sets the line's own visibility, so the
+    // caller's toggle goes on a wrapper rather than fighting it.
+    this.projectionLayer = projectionLine
+      ? new Node({
+          children: [projectionLine],
+          ...(options.projectionVisibleProperty && { visibleProperty: options.projectionVisibleProperty }),
+        })
+      : null;
+    if (this.projectionLayer) {
+      this.addChild(this.projectionLayer);
     }
 
     this.arrowNode = new ArrowNode(modelOrigin.x, modelOrigin.y, modelOrigin.x, modelOrigin.y, {
@@ -239,6 +252,7 @@ export class PhasorNode extends Node {
     this.updateMultilink.dispose();
     this.ownedTailProperty?.dispose();
     this.ownedAwayFromProperty?.dispose();
+    this.projectionLayer?.dispose();
     super.dispose();
   }
 }

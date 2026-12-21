@@ -207,6 +207,24 @@ describe("Memory leak regression", () => {
       }).not.toThrow();
     });
 
+    it("PhasorNode follows and then releases its projectionVisibleProperty", () => {
+      const phasorProperty = new Property(new Phasor(1, Math.PI / 3));
+      const projectionVisibleProperty = new Property(true);
+      const node = new PhasorNode(phasorProperty, modelViewTransform, {
+        showProjection: "real",
+        projectionVisibleProperty: projectionVisibleProperty,
+      });
+      const projectionLayer = node.children[0];
+      expect(projectionLayer?.visible).toBe(true);
+      expect(projectionVisibleProperty.hasListeners()).toBe(true);
+
+      projectionVisibleProperty.value = false;
+      expect(projectionLayer?.visible).toBe(false);
+
+      node.dispose();
+      expect(projectionVisibleProperty.hasListeners()).toBe(false);
+    });
+
     it("PhasorChainNode unlinks every link and its resultant on dispose", () => {
       const first = new Property(Phasor.ZERO);
       const second = new Property(Phasor.ZERO);

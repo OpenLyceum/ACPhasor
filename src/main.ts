@@ -34,11 +34,11 @@ onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
   const screenNames = stringManager.getScreenNames();
 
-  // Simulation-specific preferences (wire query-parameter defaults when any are added).
+  // Simulation-specific preferences; initial values come from acPhasorQueryParameters.
   const simPreferences = new ACPhasorPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new IntroScreen({
+    new IntroScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: screenNames.introStringProperty,
       tandem: Tandem.ROOT.createTandem("introScreen"),

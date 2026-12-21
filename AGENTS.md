@@ -45,6 +45,7 @@ Forked from `SceneryStackTemplate`.
 | `src/common/view/InductorNode.ts` | Copper coil on a ferrite core; windings track L, core arrows + external field loops + ± marks show v = L·di/dt |
 | `src/common/view/CapacitorNode.ts` | Capacitor-Lab-style plates: perspective plates, plate charges, E-field arrows |
 | `src/common/view/ACSourceNode.ts` | AC source body with live terminal polarity marks |
+| `src/preferences/acPhasorQueryParameters.ts` | `?showProjections` (live preference: Intro projection lines, via `PhasorNode`'s `projectionVisibleProperty`) and `?tipToTail` (startup state of the Series RLC checkbox) |
 | `scripts/generate-icons.ts` | PNG icons from `public/icons/icon.svg` |
 
 ### Common components

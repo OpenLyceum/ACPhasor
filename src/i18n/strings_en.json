@@ -183,6 +183,7 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "showProjections": "Project phasor tips onto the real axis (Intro)"
   }
 }

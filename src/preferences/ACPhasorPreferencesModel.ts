@@ -5,23 +5,28 @@
  * Simulation. Each preference Property takes its initial value from the
  * corresponding query parameter in acPhasorQueryParameters.
  *
- * Currently empty — add Properties here when the sim gains real preferences.
- * The constructor keeps an optional tandem so main.ts can pass one without
- * changing call sites when preferences are added later.
+ * The sim's one preference is whether the Intro screen's phasor clock draws the
+ * dashed projection from each phasor tip onto the real axis.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import type { Tandem } from "scenerystack/tandem";
 import ACPhasorNamespace from "../ACPhasorNamespace.js";
-import "./acPhasorQueryParameters.js";
+import acPhasorQueryParameters from "./acPhasorQueryParameters.js";
 
 export class ACPhasorPreferencesModel {
-  // biome-ignore lint/complexity/noUselessConstructor: tandem reserved for future preference Properties
-  public constructor(_tandem?: Tandem) {
-    // No sim-specific preferences yet.
+  /** Whether the phasor clock projects each phasor tip onto the real axis. */
+  public readonly showProjectionsProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.showProjectionsProperty = new BooleanProperty(
+      acPhasorQueryParameters.showProjections,
+      tandem ? { tandem: tandem.createTandem("showProjectionsProperty") } : undefined,
+    );
   }
 
   public reset(): void {
-    // No-op until preferences are added.
+    this.showProjectionsProperty.reset();
   }
 }
 
