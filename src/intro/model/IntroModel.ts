@@ -70,8 +70,13 @@ export class IntroModel implements TModel {
   /** Current phasor through the element, I = V / Z. */
   public readonly currentPhasorProperty: TReadOnlyProperty<Phasor>;
 
-  /** Phase of current relative to voltage (radians): >0 leads, <0 lags. */
-  public readonly phaseDifferenceProperty: TReadOnlyProperty<number>;
+  /**
+   * Phase by which voltage leads current, φ = arg Z (radians): +90° for an
+   * inductor, −90° for a capacitor. The same definition as
+   * {@link RlcCircuitModel.phaseProperty}. Taken from the impedance rather than
+   * from the phasors, because a phasor of zero amplitude has no phase.
+   */
+  public readonly phaseProperty: TReadOnlyProperty<number>;
 
   public constructor() {
     this.voltagePhasorProperty = this.source.voltagePhasorProperty;
@@ -97,10 +102,7 @@ export class IntroModel implements TModel {
       { valueComparisonStrategy: "equalsFunction" },
     );
 
-    this.phaseDifferenceProperty = new DerivedProperty(
-      [this.currentPhasorProperty, this.voltagePhasorProperty],
-      (current, voltage) => current.phase - voltage.phase,
-    );
+    this.phaseProperty = new DerivedProperty([this.impedanceProperty], (impedance) => impedance.phase());
   }
 
   public step(dt: number): void {
@@ -135,7 +137,7 @@ export class IntroModel implements TModel {
    * with it.
    */
   public dispose(): void {
-    this.phaseDifferenceProperty.dispose();
+    this.phaseProperty.dispose();
     this.currentPhasorProperty.dispose();
     this.impedanceProperty.dispose();
     this.capacitanceProperty.dispose();

@@ -12,7 +12,7 @@ describe("IntroModel", () => {
   it("starts with a resistor whose current is in phase with the voltage", () => {
     const model = new IntroModel();
     expect(model.elementTypeProperty.value).toBe("resistor");
-    expect(model.phaseDifferenceProperty.value).toBeCloseTo(0);
+    expect(model.phaseProperty.value).toBeCloseTo(0);
   });
 
   it("resistor impedance is purely real", () => {
@@ -26,13 +26,23 @@ describe("IntroModel", () => {
     const model = new IntroModel();
     model.elementTypeProperty.value = "inductor";
     // I = V / (jωL): current phase is 90° behind the voltage.
-    expect(model.phaseDifferenceProperty.value).toBeCloseTo(-Math.PI / 2);
+    expect(model.phaseProperty.value).toBeCloseTo(Math.PI / 2);
+    expect(model.currentPhasorProperty.value.phase).toBeCloseTo(-Math.PI / 2);
   });
 
   it("capacitor current leads the voltage by 90°", () => {
     const model = new IntroModel();
     model.elementTypeProperty.value = "capacitor";
-    expect(model.phaseDifferenceProperty.value).toBeCloseTo(Math.PI / 2);
+    expect(model.phaseProperty.value).toBeCloseTo(-Math.PI / 2);
+    expect(model.currentPhasorProperty.value.phase).toBeCloseTo(Math.PI / 2);
+  });
+
+  it("keeps the element's phase when the source is at 0 V", () => {
+    // A zero-amplitude phasor has no phase of its own, but Z still does.
+    const model = new IntroModel();
+    model.source.amplitudeProperty.value = 0;
+    model.elementTypeProperty.value = "inductor";
+    expect(model.phaseProperty.value).toBeCloseTo(Math.PI / 2);
   });
 
   it("current amplitude follows Ohm's law I = V / |Z| for the resistor", () => {

@@ -145,7 +145,7 @@ Breaking any of them shows up as the whole screen jittering once per cycle.
   - The header bar is focusable with a `KeyboardListener` (arrow keys move the graph by
     10 px per press).
   - The bottom-right corner handle is focusable with a `KeyboardListener` (arrow keys
-    resize the graph by 10 px per press down to `200 × 150` px).
+    resize the graph by 10 px per press down to `200 × 80` px).
 
 ## Disposal
 
@@ -162,8 +162,8 @@ Breaking any of them shows up as the whole screen jittering once per cycle.
   `tests/ACSourceModel.test.ts`, `tests/RlcCircuitModel.test.ts`, `tests/IntroModel.test.ts`,
   `tests/SeriesRlcModel.test.ts`, `tests/ResonanceModel.test.ts`, `tests/PowerModel.test.ts`,
   `tests/WaveformNode.test.ts` (including frozen-bounds stability),
-  `tests/FrequencyResponseNode.test.ts`, `tests/ACPhasorNumberControl.test.ts`, and
-  `tests/TimeModel.test.ts`.
+  `tests/FrequencyResponseNode.test.ts`, `tests/ACPhasorNumberControl.test.ts`,
+  `tests/ConfigurableGraph.test.ts`, `tests/ScreenViews.test.ts`, and `tests/TimeModel.test.ts`.
 - Disposal regression: `tests/memory-leak.test.ts` (`describeDisposalLeaks` for all models,
   screen summaries, `CircuitDiagramNode`, `InductorNode`, `ResistorNode`,
   `GraphControlsPanel`, and `GraphInteractionHandler`, plus listener-detach assertions for

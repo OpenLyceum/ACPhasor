@@ -19,6 +19,15 @@ const TRAIL_MAX_RADIUS = 5;
 const TRAIL_MIN_OPACITY = 0.2;
 const TRAIL_MAX_OPACITY = 0.8;
 
+/** Fraction of the data's span (or of a constant's magnitude) left clear on each side. */
+const RANGE_PADDING = 0.1;
+
+/** Relative span below which data counts as constant rather than as a curve. */
+const CONSTANT_DATA_TOLERANCE = 1e-9;
+
+/** Smallest padding around constant data, which may be zero (axis units). */
+const MIN_CONSTANT_PADDING = 0.1;
+
 /**
  * Configuration for grid lines, tick marks, and tick labels
  */
@@ -45,6 +54,9 @@ export class GraphDataManager {
    */
   private readonly trailDots: Circle[] = [];
   private isManuallyZoomed: boolean = false;
+  /** Tick spacings the present labels were formatted for; see {@link refreshTickLabels}. */
+  private labelledXSpacing: number;
+  private labelledYSpacing: number;
 
   // Grid and tick components
   private readonly verticalGridLineSet: GridLineSet;
@@ -71,6 +83,8 @@ export class GraphDataManager {
     this.yTickMarkSet = gridConfig.yTickMarkSet;
     this.xTickLabelSet = gridConfig.xTickLabelSet;
     this.yTickLabelSet = gridConfig.yTickLabelSet;
+    this.labelledXSpacing = this.xTickLabelSet.getSpacing();
+    this.labelledYSpacing = this.yTickLabelSet.getSpacing();
 
     for (let i = 0; i < this.trailLength; i++) {
       const dot = new Circle(TRAIL_MAX_RADIUS, {
@@ -91,6 +105,13 @@ export class GraphDataManager {
       return;
     }
 
+    // Skip a repeat of the last sample. The graph is fed every frame, including
+    // while nothing changes, and repeats would push the curve out of the buffer.
+    const last = this.dataPoints[this.dataPoints.length - 1];
+    if (last && last.x === xValue && last.y === yValue) {
+      return;
+    }
+
     // Add point
     this.dataPoints.push(new Vector2(xValue, yValue));
 
@@ -103,7 +124,7 @@ export class GraphDataManager {
     this.linePlot.setDataSet(this.dataPoints);
 
     // Auto-scale the axes if we have data and user hasn't manually zoomed
-    if (this.dataPoints.length > 1 && !this.isManuallyZoomed) {
+    if (this.dataPoints.length > 0 && !this.isManuallyZoomed) {
       this.updateAxisRanges();
     }
 
@@ -137,7 +158,7 @@ export class GraphDataManager {
     this.linePlot.setDataSet(this.dataPoints);
 
     // Auto-scale the axes if we have data and user hasn't manually zoomed
-    if (this.dataPoints.length > 1 && !this.isManuallyZoomed) {
+    if (this.dataPoints.length > 0 && !this.isManuallyZoomed) {
       this.updateAxisRanges();
     }
 
@@ -186,18 +207,24 @@ export class GraphDataManager {
       yMax = Math.max(yMax, point.y);
     }
 
-    // Add 10% padding with a minimum to ensure reasonable range sizes
-    const xSpan = xMax - xMin;
-    const ySpan = yMax - yMin;
-
-    // Use 10% padding but ensure a minimum range of 2 units
-    const xPadding = Math.max(xSpan * 0.1, (2 - xSpan) / 2, 0.1);
-    const yPadding = Math.max(ySpan * 0.1, (2 - ySpan) / 2, 0.1);
-
-    const xRange = new Range(xMin - xPadding, xMax + xPadding);
-    const yRange = new Range(yMin - yPadding, yMax + yPadding);
+    const xRange = GraphDataManager.padRange(xMin, xMax);
+    const yRange = GraphDataManager.padRange(yMin, yMax);
 
     this.setAxisRanges(xRange, yRange);
+  }
+
+  /**
+   * Widen a data range by {@link RANGE_PADDING} of its span on each side, so the
+   * curve fills the plot whatever its size. Data that does not vary, or varies
+   * only by floating-point noise, has no span to pad, so it is centred in a range
+   * set by its magnitude instead.
+   */
+  private static padRange(min: number, max: number): Range {
+    const span = max - min;
+    const magnitude = Math.max(Math.abs(min), Math.abs(max));
+    const isConstant = span <= Math.max(magnitude, 1) * CONSTANT_DATA_TOLERANCE;
+    const padding = isConstant ? Math.max(magnitude * RANGE_PADDING, MIN_CONSTANT_PADDING) : span * RANGE_PADDING;
+    return new Range(min - padding, max + padding);
   }
 
   /**
@@ -225,11 +252,30 @@ export class GraphDataManager {
       () => this.chartTransform.setModelYRange(yRange),
       () => this.applyVerticalTickSpacing(yRange),
     );
+    this.refreshTickLabels();
   }
 
   private applyTickSpacing(xRange: Range, yRange: Range): void {
     this.applyHorizontalTickSpacing(xRange);
     this.applyVerticalTickSpacing(yRange);
+    this.refreshTickLabels();
+  }
+
+  /**
+   * Rebuild the tick labels when their spacing has changed. Bamboo caches labels
+   * by value, but the number of decimals they need depends on the spacing.
+   */
+  private refreshTickLabels(): void {
+    const xSpacing = this.xTickLabelSet.getSpacing();
+    const ySpacing = this.yTickLabelSet.getSpacing();
+    if (xSpacing !== this.labelledXSpacing) {
+      this.labelledXSpacing = xSpacing;
+      this.xTickLabelSet.invalidateTickLabelSet();
+    }
+    if (ySpacing !== this.labelledYSpacing) {
+      this.labelledYSpacing = ySpacing;
+      this.yTickLabelSet.invalidateTickLabelSet();
+    }
   }
 
   private applyHorizontalTickSpacing(xRange: Range): void {

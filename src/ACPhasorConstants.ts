@@ -43,15 +43,14 @@ export const AC_FREQUENCY_DEFAULT_HZ = 1;
  *
  * The floor is set by resonance, not by the source: across the L and C ranges
  * below, f₀ = 1/(2π√(LC)) spans 0.0159 Hz (both at maximum) to 1.59 Hz (both at
- * minimum). A floor of 0.02 Hz therefore brings resonance within reach almost
- * everywhere in the L–C plane — the lone exception is the exact L = C = 10
- * corner, which lands a hair below it.
+ * minimum). A floor of 0.015 Hz therefore brings resonance within reach
+ * everywhere in the L–C plane.
  *
- * The span is 2.4 decades, so the frequency control is drawn with a logarithmic
+ * The span is 2.5 decades, so the frequency control is drawn with a logarithmic
  * slider (see ACPhasorNumberControl's `logarithmic` option); a linear one would spend
  * most of its travel above 1 Hz, where nothing interesting happens.
  */
-export const AC_FREQUENCY_RANGE_HZ = new Range(0.02, 5);
+export const AC_FREQUENCY_RANGE_HZ = new Range(0.015, 5);
 
 // ── Circuit-element defaults (SI units) ───────────────────────────────────────
 
@@ -139,28 +138,35 @@ export const INTRO_SCOPE_SIZE = { width: 600, height: 150 };
 export const SERIES_SCOPE_SIZE = { width: 600, height: 95 };
 
 /**
+ * Plot size of the configurable graph on the Series RLC screen (px). It opens over
+ * the oscilloscope, a little shorter so that its header and axis labels fit too.
+ */
+export const SERIES_GRAPH_SIZE = { width: 600, height: 85 };
+
+/**
  * Cycles of the source held on screen by an oscilloscope. The time window is
  * retuned to this many periods whenever the frequency changes, so a trace reads
  * the same at the bottom of the frequency range as at the top — a fixed window
- * would show a flat line at 0.02 Hz and a picket fence at 5 Hz.
+ * would show a flat line at 0.015 Hz and a picket fence at 5 Hz.
  */
 export const SCOPE_PERIODS_SHOWN = 3;
 
 // ── Resonance ─────────────────────────────────────────────────────────────────
 
 /**
- * Phase angle |arg Z| (radians) below which the series circuit is reported as
- * being at resonance. Shared by the screen-summary description and the on-screen
- * badge so the two can never disagree.
+ * How close the drive frequency must be to f₀, as |ln(f/f₀)|, for the circuit to
+ * be reported as at resonance. Shared by the screen summaries, the spoken alert
+ * and the on-screen badge so they can never disagree.
  *
- * The test is on the phase rather than on the reactance because the phase is
- * what the learner is looking at — it is the angle of both triangles, and it is
- * scale-free, whereas a band in ohms means something quite different at R = 1
- * than at R = 100. It also has to be wide enough to actually land on: reactance
- * passes through zero steeply, and a band of a few hundredths of an ohm is
- * narrower than a single step of the frequency slider.
+ * The test is on the frequency ratio rather than on the phase, because the width
+ * of a phase band depends on Q: at R = 100 Ω the phase can stay within a few
+ * degrees of zero across the whole range, while at Q = 10 it leaves that band in less than
+ * one step of the slider. One percent keeps the current within 2% of its peak at
+ * the sharpest resonance the ranges allow, and is wide enough for the automatic
+ * sweep to land in. It is narrower than a slider step, so the frequency control
+ * snaps to f₀ (see ACPhasorNumberControl's `snapValueProperty`).
  */
-export const RESONANCE_PHASE_TOLERANCE_RADIANS = (5 * Math.PI) / 180;
+export const RESONANCE_FREQUENCY_TOLERANCE = 0.01;
 
 /** Plot size of the current-vs-frequency resonance curve (px). */
 export const RESONANCE_CURVE_SIZE = { width: 540, height: 148 };
@@ -176,8 +182,8 @@ export const RESONANCE_IMPEDANCE_DIAL_VIEW_RADIUS = 76;
  * phenomenon before anything is touched. The sim-wide defaults (R = 10, L = C = 1)
  * give Q = 0.1 — a hump so broad it barely reads as a peak at all.
  *
- * These give f₀ = 1/(2π√(LC)) ≈ 0.32 Hz, which is the geometric centre of the
- * 0.02–5 Hz range and therefore the middle of the chart's logarithmic axis, and
+ * These give f₀ = 1/(2π√(LC)) ≈ 0.32 Hz, which is close to the geometric centre
+ * of the 0.015–5 Hz range and therefore to the middle of the chart's logarithmic axis, and
  * Q = √(L/C)/R = 2.5, sharp enough to be unmistakably a resonance. All three sit
  * inside their ranges with room to move in both directions, so the first thing a
  * learner does to any of them changes the peak visibly.
@@ -188,13 +194,19 @@ export const RESONANCE_SCREEN_CAPACITANCE_F = 0.1;
 
 /**
  * Seconds an automatic frequency sweep takes to cross the whole source range.
- * The travel is logarithmic, so this is also the time per 2.4 decades: slow
+ * The travel is logarithmic, so this is also the time per 2.5 decades: slow
  * enough that a narrow resonance is not skipped between frames, brisk enough
  * that the peak comes round again without a wait.
  */
 export const FREQUENCY_SWEEP_DURATION_S = 14;
 
 // ── Power ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Phase angle |φ| (radians) below which the Power screen describes the power
+ * factor as unity: cos 5° is 0.996.
+ */
+export const UNITY_POWER_FACTOR_PHASE_TOLERANCE_RADIANS = (5 * Math.PI) / 180;
 
 /** Loop size of the circuit diagram on the Power screen (px). */
 export const POWER_CIRCUIT_SIZE = { width: 400, height: 88 };
@@ -243,8 +255,9 @@ ACPhasorNamespace.register("ACPhasorConstants", {
   SERIES_IMPEDANCE_DIAL_VIEW_RADIUS,
   INTRO_SCOPE_SIZE,
   SERIES_SCOPE_SIZE,
+  SERIES_GRAPH_SIZE,
   SCOPE_PERIODS_SHOWN,
-  RESONANCE_PHASE_TOLERANCE_RADIANS,
+  RESONANCE_FREQUENCY_TOLERANCE,
   RESONANCE_CURVE_SIZE,
   RESONANCE_PHASE_CURVE_SIZE,
   RESONANCE_IMPEDANCE_DIAL_VIEW_RADIUS,
@@ -252,6 +265,7 @@ ACPhasorNamespace.register("ACPhasorConstants", {
   RESONANCE_SCREEN_INDUCTANCE_H,
   RESONANCE_SCREEN_CAPACITANCE_F,
   FREQUENCY_SWEEP_DURATION_S,
+  UNITY_POWER_FACTOR_PHASE_TOLERANCE_RADIANS,
   POWER_CIRCUIT_SIZE,
   POWER_SCOPE_SIZE,
   POWER_TRIANGLE_DIAL_VIEW_RADIUS,

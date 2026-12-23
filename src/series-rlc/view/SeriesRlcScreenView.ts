@@ -33,6 +33,7 @@ import {
   SCOPE_PERIODS_SHOWN,
   SCREEN_VIEW_MARGIN,
   SERIES_CIRCUIT_SIZE,
+  SERIES_GRAPH_SIZE,
   SERIES_IMPEDANCE_DIAL_VIEW_RADIUS,
   SERIES_SCOPE_SIZE,
   SERIES_VOLTAGE_DIAL_VIEW_RADIUS,
@@ -341,8 +342,8 @@ export class SeriesRlcScreenView extends ScreenView {
       AC_FREQUENCY_RANGE_HZ,
       labels.hertzPatternStringProperty,
       {
-        decimalPlaces: 2,
         logarithmic: true,
+        snapValueProperty: model.resonantFrequencyProperty,
         accessibleName: a11y.controls.frequencyStringProperty,
       },
     );
@@ -370,6 +371,7 @@ export class SeriesRlcScreenView extends ScreenView {
       (impedance) => impedance.magnitude,
     );
     const phaseDegreesReadoutProperty = new DerivedProperty([model.phaseProperty], (phase) => (phase * 180) / Math.PI);
+    this.disposables.push(impedanceMagnitudeReadoutProperty, phaseDegreesReadoutProperty);
 
     // The badge confirms what the diagrams already show — at resonance the
     // reactive phasors cancel and both triangles collapse onto a flat line.
@@ -405,8 +407,8 @@ export class SeriesRlcScreenView extends ScreenView {
         labels.resonantFrequencyStringProperty,
         model.resonantFrequencyProperty,
         labels.hertzPatternStringProperty,
-        new Range(0, 100),
-        2,
+        new Range(0, 10),
+        3,
       ),
       resonanceBadge,
     ];
@@ -470,6 +472,16 @@ export class SeriesRlcScreenView extends ScreenView {
     const phaseDegreesProperty = new DerivedProperty([model.phaseProperty], (phase) => (phase * 180) / Math.PI);
     const impedanceMagnitudeProperty = new DerivedProperty([model.impedanceProperty], (z) => z.magnitude);
 
+    this.disposables.push(
+      sourceAmplitudeProperty,
+      currentAmplitudeProperty,
+      resistorAmplitudeProperty,
+      inductorAmplitudeProperty,
+      capacitorAmplitudeProperty,
+      phaseDegreesProperty,
+      impedanceMagnitudeProperty,
+    );
+
     const frequencyPlottable: PlottableProperty = {
       name: labels.frequencyStringProperty,
       property: model.source.frequencyProperty,
@@ -495,12 +507,12 @@ export class SeriesRlcScreenView extends ScreenView {
       plottableProperties,
       frequencyPlottable, // x = frequency
       currentPlottable, // y = current amplitude
-      SERIES_SCOPE_SIZE.width,
-      SERIES_SCOPE_SIZE.height,
+      SERIES_GRAPH_SIZE.width,
+      SERIES_GRAPH_SIZE.height,
       this,
     );
     this.graph.left = SCREEN_VIEW_MARGIN + 40;
-    this.graph.top = tipToTailCheckbox.bottom + 14;
+    this.graph.bottom = this.layoutBounds.maxY;
     this.disposables.push(this.graph);
 
     const graphToggleButton: RectangularPushButton = new RectangularPushButton({
@@ -597,7 +609,6 @@ export class SeriesRlcScreenView extends ScreenView {
    */
   private updateRotatingPhasors(): void {
     const model = this.model;
-    const time = model.timer.timeProperty.value;
     const drivePhase = model.source.drivePhaseProperty.value;
     const angularFrequency = model.source.angularFrequencyProperty.value;
 
@@ -617,7 +628,7 @@ export class SeriesRlcScreenView extends ScreenView {
     // except that zero current (e.g. a 0 V source) draws no arrow at all.
     this.displayCurrent.value = new Phasor(current.amplitude > 0 ? CURRENT_TARGET : 0, current.phase + drivePhase);
 
-    this.scope.setCursorTime(time, drivePhase);
+    this.scope.setCursorTime(drivePhase / angularFrequency);
     this.circuit.setState(current, angularFrequency, drivePhase);
   }
 

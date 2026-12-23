@@ -8,8 +8,10 @@
  * share no number line).
  */
 
+import type { Node } from "scenerystack/scenery";
 import { describe, expect, it } from "vitest";
 import { WaveformNode } from "../src/common/view/WaveformNode.js";
+import { expectDotsOnCurves, scopeTraces } from "./helpers/scopeTraces.js";
 
 /** A dual-axis scope like the ones on the first two screens. */
 function createDualTraceScope(): WaveformNode {
@@ -176,14 +178,24 @@ describe("WaveformNode", () => {
     }
   });
 
-  it("accepts a drive-phase reference on setCursorTime without resizing", () => {
+  it("keeps its curves fixed, and each dot on its curve, as the playhead moves", () => {
     const scope = createDualTraceScope();
     scope.setTrace(0, 5, 2 * Math.PI, Math.PI / 6);
-    const before = scope.bounds.copy();
+    const traces = scopeTraces(scope);
+    const before = traces[0]?.linePlot.dataSet;
+    for (const time of [0, 0.4, 2.9, 47.25]) {
+      scope.setCursorTime(time);
+      expect(traces[0]?.linePlot.dataSet).toBe(before);
+      expectDotsOnCurves(scope);
+    }
+  });
 
-    scope.setCursorTime(1.5, Math.PI / 3);
-    scope.setTrace(0, 5, 8 * Math.PI, Math.PI / 6);
-    scope.setCursorTime(1.5, Math.PI / 3);
-    expect(scope.bounds.equals(before)).toBe(true);
+  it("places the right-hand tick labels outside the plot", () => {
+    const scope = createDualTraceScope();
+    scope.setTrace(1, 0.3, 2 * Math.PI, 0);
+    const labels = (scope as unknown as { rightAxis: { tickLabelSet: Node } }).rightAxis.tickLabelSet;
+    expect(labels.children.length).toBeGreaterThan(0);
+    expect(labels.bounds.minX).toBeGreaterThanOrEqual(600);
+    expect(labels.bounds.maxX).toBeLessThanOrEqual(scope.localBounds.maxX);
   });
 });

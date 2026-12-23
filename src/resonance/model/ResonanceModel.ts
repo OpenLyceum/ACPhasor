@@ -22,7 +22,7 @@
  * having to hunt for the peak by hand.
  *
  * The travel is logarithmic — a constant *ratio* per second, matching the
- * frequency slider — because the range spans 2.4 decades and a linear sweep
+ * frequency slider — because the range spans 2.5 decades and a linear sweep
  * would cross every resonance below 1 Hz in its first few frames.
  *
  * Each step reads the sweep's position back out of the frequency rather than
@@ -102,7 +102,7 @@ export class ResonanceModel implements TModel {
   public readonly upperHalfPowerFrequencyProperty: TReadOnlyProperty<number> =
     this.circuit.upperHalfPowerFrequencyProperty;
 
-  /** Whether the reactances have cancelled closely enough to call it resonance. */
+  /** Whether the drive frequency is close enough to f₀ to call it resonance. */
   public readonly isAtResonanceProperty: TReadOnlyProperty<boolean> = this.circuit.isAtResonanceProperty;
 
   /** The impedance triangle's three sides, as phasors on the complex plane. */

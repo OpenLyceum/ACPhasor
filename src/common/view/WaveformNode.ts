@@ -50,7 +50,8 @@
  *   } );
  *   scope.setTrace( 0, voltage.amplitude, omega, voltage.phase );
  *   scope.setTrace( 1, current.amplitude, omega, current.phase );
- *   // in step(): scope.setCursorTime( model.timer.timeProperty.value, model.source.drivePhaseProperty.value );
+ *   // in step(), with the window set to a whole number of source periods:
+ *   scope.setCursorTime( model.source.drivePhaseProperty.value / omega );
  *
  *   // Instantaneous power: a 2ω sinusoid on a DC offset, shaded and averaged.
  *   const scope = new WaveformNode( {
@@ -59,8 +60,7 @@
  *                 showAverageLine: true, captionValue: "average" } ],
  *   } );
  *   scope.setTrace( 0, apparentPower, 2 * omega, voltage.phase + current.phase, realPower );
- *   // Power rides at 2ω, so pass 2·Θ as the drive-phase reference:
- *   // scope.setCursorTime( time, 2 * drivePhase );
+ *   scope.setCursorTime( drivePhase / omega ); // the source's Θ and ω, not doubled
  */
 
 import {
@@ -254,16 +254,6 @@ export class WaveformNode extends Node {
   private readonly sampleCount: number;
   private timeWindow: number;
 
-  /**
-   * When set, traces evaluate as A·cos(Θ + φ + ω·(t − t_cursor)) so the playhead
-   * value tracks an accumulated drive phase Θ instead of ω·t. Null keeps the
-   * legacy A·cos(ωt + φ) form (tests and callers that never pass a drive phase).
-   */
-  private drivePhaseReference: number | null = null;
-
-  /** Last playhead position in the visible window (seconds), for the Θ form above. */
-  private cursorWrappedTime = 0;
-
   public constructor(providedOptions?: WaveformNodeOptions) {
     const options = optionize<WaveformNodeOptions, WaveformNodeSelfOptions, EmptySelfOptions>()(
       {
@@ -350,6 +340,16 @@ export class WaveformNode extends Node {
         tickLabelSet: new TickLabelSet(chartTransform, Orientation.VERTICAL, fullScale / 2, {
           edge: side === "left" ? "min" : "max",
           extent: 6,
+          // Bamboo puts vertical labels to the left of their tick, which on the
+          // right-hand axis is inside the plot; move those into the gutter.
+          ...(side === "right"
+            ? {
+                positionLabel: (label: Node, tickBounds: Bounds2) => {
+                  label.leftCenter = tickBounds.rightCenter.plusXY(1, 0);
+                  return label;
+                },
+              }
+            : {}),
           // Formatted against whatever scale is in force when the label is
           // built, which is why the scale is read out of a box: this factory is
           // called from the TickLabelSet constructor a few lines above.
@@ -358,6 +358,7 @@ export class WaveformNode extends Node {
               font: options.labelFont,
               // Tick labels are the only cue to which trace a right-hand axis
               // belongs to, so they carry that trace's color.
+              maxWidth: Y_LABEL_GUTTER - 5,
               fill: side === "left" ? options.labelColor : (own[0]?.stroke ?? options.labelColor),
             }),
         }),
@@ -556,11 +557,7 @@ export class WaveformNode extends Node {
   }
 
   private valueAt(trace: Trace, time: number): number {
-    const argument =
-      this.drivePhaseReference !== null
-        ? this.drivePhaseReference + trace.phase + trace.angularFrequency * (time - this.cursorWrappedTime)
-        : trace.angularFrequency * time + trace.phase;
-    return trace.offset + trace.amplitude * Math.cos(argument);
+    return trace.offset + trace.amplitude * Math.cos(trace.angularFrequency * time + trace.phase);
   }
 
   private updateTrace(trace: Trace): void {
@@ -745,23 +742,22 @@ export class WaveformNode extends Node {
   }
 
   /**
-   * Slide the playhead to the given absolute time, carrying every trace's dot
-   * with it. The time is wrapped into the visible window so the marker cycles
-   * across it. No-op unless the node was created with `showCursor: true`.
+   * Slide the playhead to the given time, carrying every trace's dot with it. The
+   * time is wrapped into the visible window so the marker cycles across it. No-op
+   * unless the node was created with `showCursor: true`.
    *
-   * Pass `drivePhaseReference` (the source's accumulated Θ, or 2Θ on a 2ω power
-   * scope) so the playhead value stays continuous when frequency changes. With
-   * it set, each trace reads A·cos(Θ + φ + ω·(t − t_cursor)) at window time t.
+   * The curves are always offset + A·cos(ωt + φ) and never depend on the playhead,
+   * so for a source whose frequency can change mid-run pass Θ/ω, with Θ its
+   * accumulated drive phase, rather than elapsed time. The window holds a whole
+   * number of source periods, so the wrapped playhead then sits exactly where the
+   * curve has phase Θ, and it stays put when the frequency changes. Every scope
+   * takes the *source's* Θ and ω, including one whose trace rides at 2ω.
    */
-  public setCursorTime(time: number, drivePhaseReference?: number): void {
+  public setCursorTime(time: number): void {
     if (!this.playhead) {
       return;
     }
     const wrapped = ((time % this.timeWindow) + this.timeWindow) % this.timeWindow;
-    this.cursorWrappedTime = wrapped;
-    if (drivePhaseReference !== undefined) {
-      this.drivePhaseReference = drivePhaseReference;
-    }
     const x = this.timeAxisTransform.modelToViewX(wrapped);
     this.playhead.setLine(x, 0, x, this.timeAxisTransform.viewHeight);
     for (const trace of this.traces) {

@@ -26,6 +26,9 @@ the complex plane, for single components and for series RLC circuits.
 - Inductor: \(Z_L = j\omega L\), current lags voltage by \(90^\circ\).
 - Capacitor: \(Z_C = 1/(j\omega C)\), current leads voltage by \(90^\circ\).
 - Series: \(Z = Z_R + Z_L + Z_C = R + j(\omega L - 1/\omega C)\).
+- Phase, on every screen: \(\phi = \arg Z\), the angle by which the voltage leads the
+  current. Positive for an inductive circuit (\(+90^\circ\) for an inductor alone) and
+  negative for a capacitive one.
 - Ohm's law in the frequency domain: \(\mathbf{I} = \mathbf{V}/Z\), \(\mathbf{V}_k = \mathbf{I}Z_k\).
 - Kirchhoff's voltage law: \(\mathbf{V}_R + \mathbf{V}_L + \mathbf{V}_C = \mathbf{V}\).
 - Resonance: \(\omega_0 = 1/\sqrt{LC}\), i.e. \(f_0 = 1/(2\pi\sqrt{LC})\);
@@ -46,16 +49,15 @@ draws \(P\), \(Q\), and \(S\).
 | Quantity | Default | Range |
 |---|---|---|
 | Source amplitude (peak) | 5 V | 0 – 10 V |
-| Source frequency | 1 Hz | 0.02 – 5 Hz (logarithmic slider) |
+| Source frequency | 1 Hz | 0.015 – 5 Hz (logarithmic slider) |
 | Resistance | 10 Ω | 1 – 100 Ω |
 | Inductance | 1 H | 0.1 – 10 H |
 | Capacitance | 1 F | 0.1 – 10 F |
 
-**Why the frequency range starts at 0.02 Hz.** Across the L and C ranges above,
+**Why the frequency range starts at 0.015 Hz.** Across the L and C ranges above,
 \(f_0\) spans 0.0159 Hz (both at maximum) to 1.59 Hz (both at minimum) — almost
-entirely *below* 1 Hz. A floor of 0.02 Hz brings resonance within reach nearly
-everywhere in the L–C plane; the sole exception is the exact L = C = 10 corner,
-which lands a hair under it. The span is 2.4 decades, so the frequency control
+entirely *below* 1 Hz. A floor of 0.015 Hz brings resonance within reach everywhere
+in the L–C plane. The span is 2.5 decades, so the frequency control
 uses a logarithmic slider — a linear one would spend most of its travel above
 1 Hz, where nothing interesting happens. The Resonance screen’s auto-sweep walks
 that same log range in about 14 s so the operating point climbs the peak instead
@@ -66,10 +68,15 @@ show a clear peak, so Resonance opens at \(R = 2\,\Omega\), \(L = 2.5\,\mathrm{H
 \(C = 0.1\,\mathrm{F}\) (a visible peak within the frequency dial).
 
 **What counts as "at resonance".** The badge and the accessible description both fire
-when \(|\arg Z| < 5^\circ\). The test is on the phase rather than on the reactance
-because the phase is what the learner is looking at (it is the angle of the
-triangles) and because it is scale-free — a band in ohms means something quite
-different at R = 1 than at R = 100.
+when the drive frequency is within 1% of \(f_0\). The test is on the frequency rather
+than on the phase because the width of a phase band depends on \(Q\): with a large R the
+phase can stay near zero over the whole range, while a sharp resonance passes through
+such a band in less than one slider step. The frequency control on the RLC screens snaps
+to \(f_0\) when it comes within half a step, so resonance can always be reached exactly.
+
+**What counts as unity power factor.** The Power screen describes the power factor as
+unity when \(|\phi| < 5^\circ\) (\(\cos\phi > 0.996\)), whether or not the drive is near
+\(f_0\).
 
 ## Simplifications and assumptions
 

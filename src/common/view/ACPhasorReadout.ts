@@ -12,7 +12,7 @@
  */
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
-import { type Range, toFixed } from "scenerystack/dot";
+import { type Range, toFixed, toFixedNumber } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Text } from "scenerystack/scenery";
 import { NumberDisplay } from "scenerystack/scenery-phet";
@@ -23,6 +23,9 @@ export class ACPhasorReadout extends HBox {
   /** "Label value unit", read by screen readers as the value changes. */
   private readonly accessibleTextProperty: TReadOnlyProperty<string>;
 
+  /** The value as shown: rounded, and never the "−0" a tiny negative rounds to. */
+  private readonly roundedValueProperty: TReadOnlyProperty<number>;
+
   public constructor(
     label: TReadOnlyProperty<string>,
     numberProperty: TReadOnlyProperty<number>,
@@ -30,6 +33,11 @@ export class ACPhasorReadout extends HBox {
     displayRange: Range,
     decimalPlaces: number,
   ) {
+    const roundedValueProperty = new DerivedProperty([numberProperty], (value) => {
+      const rounded = toFixedNumber(value, decimalPlaces);
+      return rounded === 0 ? 0 : rounded;
+    });
+
     super({
       spacing: 8,
       children: [
@@ -37,7 +45,7 @@ export class ACPhasorReadout extends HBox {
           font: CAPTION_FONT,
           fill: ACPhasorColors.textColorProperty,
         }),
-        new NumberDisplay(numberProperty, displayRange, {
+        new NumberDisplay(roundedValueProperty, displayRange, {
           valuePattern,
           decimalPlaces,
           textOptions: {
@@ -50,10 +58,12 @@ export class ACPhasorReadout extends HBox {
       ],
     });
 
+    this.roundedValueProperty = roundedValueProperty;
+
     // The NumberDisplay is visual only, so mirror the row into the PDOM: without this
     // a screen reader has no access to the impedance, Q, bandwidth or power values.
     this.accessibleTextProperty = new DerivedProperty(
-      [label, numberProperty, valuePattern],
+      [label, roundedValueProperty, valuePattern],
       (labelText, value, pattern) =>
         `${labelText} ${StringUtils.fillIn(pattern, { value: toFixed(value, decimalPlaces) })}`,
     );
@@ -67,6 +77,7 @@ export class ACPhasorReadout extends HBox {
     for (const child of this.children) {
       child.dispose();
     }
+    this.roundedValueProperty.dispose();
     super.dispose();
   }
 }

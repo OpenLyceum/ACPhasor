@@ -355,8 +355,8 @@ export class PowerScreenView extends ScreenView {
       AC_FREQUENCY_RANGE_HZ,
       labels.hertzPatternStringProperty,
       {
-        decimalPlaces: 2,
         logarithmic: true,
+        snapValueProperty: circuit.resonantFrequencyProperty,
         accessibleName: a11y.controls.frequencyStringProperty,
       },
     );
@@ -456,13 +456,13 @@ export class PowerScreenView extends ScreenView {
     );
 
     const unityUtterance = new Utterance({ alert: a11y.responses.unityPowerFactorStringProperty });
-    const unityResponseListener = (atResonance: boolean) => {
-      if (atResonance) {
+    const unityResponseListener = (isUnity: boolean) => {
+      if (isUnity) {
         this.addAccessibleContextResponse(unityUtterance);
       }
     };
-    circuit.isAtResonanceProperty.lazyLink(unityResponseListener);
-    this.disposables.push({ dispose: () => circuit.isAtResonanceProperty.unlink(unityResponseListener) });
+    model.isUnityPowerFactorProperty.lazyLink(unityResponseListener);
+    this.disposables.push({ dispose: () => model.isUnityPowerFactorProperty.unlink(unityResponseListener) });
 
     // Traversal order, split into the standard play-area and control-area
     // regions so screen readers can jump between them.
@@ -481,13 +481,13 @@ export class PowerScreenView extends ScreenView {
   /** Advance the playheads and the pictorial circuit to the present instant. */
   private updateAnimation(): void {
     const model = this.model;
-    const time = model.timer.timeProperty.value;
     const drivePhase = model.circuit.source.drivePhaseProperty.value;
     const angularFrequency = model.circuit.source.angularFrequencyProperty.value;
 
-    this.signalScope.setCursorTime(time, drivePhase);
-    // p(t) rides at 2ω, so its phase reference is 2Θ.
-    this.powerScope.setCursorTime(time, 2 * drivePhase);
+    // One playhead time for both: p(t) rides at 2ω, but over the same time base.
+    const cursorTime = drivePhase / angularFrequency;
+    this.signalScope.setCursorTime(cursorTime);
+    this.powerScope.setCursorTime(cursorTime);
     this.circuit.setState(model.circuit.currentPhasorProperty.value, angularFrequency, drivePhase);
   }
 

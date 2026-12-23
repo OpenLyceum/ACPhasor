@@ -10,7 +10,7 @@
  * Three things make it readable, and each mirrors a rule the oscilloscope
  * already follows:
  *
- *  - **Logarithmic frequency axis.** The range spans 2.4 decades and every
+ *  - **Logarithmic frequency axis.** The range spans 2.5 decades and every
  *    resonance worth finding lives in its lowest one. On a linear axis those
  *    peaks would all be crushed against the left edge; in log space each decade
  *    gets equal width, exactly as on the frequency slider that drives it.

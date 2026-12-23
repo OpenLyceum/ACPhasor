@@ -18,19 +18,18 @@ export class PowerScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: PowerModel) {
     const a11y = StringManager.getInstance().getPowerA11yStrings();
 
-    // "Unity" is decided by the model's own resonance test rather than by a
-    // second threshold on cos φ, so this sentence agrees with the rest of the
-    // sim about when the reactances have cancelled.
+    // "Unity" is decided by the model, so this sentence and the spoken alert
+    // can never disagree about it.
     const currentDetailsProperty = new DerivedProperty(
       [
         model.circuit.phaseProperty,
-        model.circuit.isAtResonanceProperty,
+        model.isUnityPowerFactorProperty,
         a11y.currentDetails.unityStringProperty,
         a11y.currentDetails.laggingStringProperty,
         a11y.currentDetails.leadingStringProperty,
       ],
-      (phase, isAtResonance, unity, lagging, leading) => {
-        if (isAtResonance) {
+      (phase, isUnity, unity, lagging, leading) => {
+        if (isUnity) {
           return unity;
         }
         // arg Z > 0 is inductive: the current lags, and so does the power factor.

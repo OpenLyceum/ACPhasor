@@ -227,8 +227,8 @@ export class ResonanceScreenView extends ScreenView {
         labels.resonantFrequencyStringProperty,
         model.resonantFrequencyProperty,
         labels.hertzPatternStringProperty,
-        new Range(0, 100),
-        2,
+        new Range(0, 10),
+        3,
       ),
       new ACPhasorReadout(
         labels.qualityFactorStringProperty,
@@ -323,8 +323,8 @@ export class ResonanceScreenView extends ScreenView {
       AC_FREQUENCY_RANGE_HZ,
       labels.hertzPatternStringProperty,
       {
-        decimalPlaces: 2,
         logarithmic: true,
+        snapValueProperty: model.resonantFrequencyProperty,
         accessibleName: a11y.controls.frequencyStringProperty,
       },
     );

@@ -44,7 +44,7 @@ import {
   INDUCTANCE_RANGE_H,
   RESISTANCE_DEFAULT_OHMS,
   RESISTANCE_RANGE_OHMS,
-  RESONANCE_PHASE_TOLERANCE_RADIANS,
+  RESONANCE_FREQUENCY_TOLERANCE,
 } from "../../ACPhasorConstants.js";
 import { ACSourceModel } from "./ACSourceModel.js";
 import {
@@ -144,8 +144,8 @@ export class RlcCircuitModel {
   public readonly upperHalfPowerFrequencyProperty: TReadOnlyProperty<number>;
 
   /**
-   * Whether the reactances have cancelled closely enough to call it resonance —
-   * measured on the phase angle, which is the thing the triangles are showing.
+   * Whether the drive frequency is close enough to f₀, as a ratio, to call it
+   * resonance. See {@link RESONANCE_FREQUENCY_TOLERANCE} for why not by phase.
    */
   public readonly isAtResonanceProperty: TReadOnlyProperty<boolean>;
 
@@ -258,8 +258,8 @@ export class RlcCircuitModel {
     );
 
     this.isAtResonanceProperty = new DerivedProperty(
-      [this.phaseProperty],
-      (phase) => Math.abs(phase) < RESONANCE_PHASE_TOLERANCE_RADIANS,
+      [this.source.frequencyProperty, this.resonantFrequencyProperty],
+      (frequency, f0) => Math.abs(Math.log(frequency / f0)) < RESONANCE_FREQUENCY_TOLERANCE,
     );
 
     this.resistancePhasorProperty = new DerivedProperty(

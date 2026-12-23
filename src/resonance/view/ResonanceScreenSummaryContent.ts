@@ -18,7 +18,7 @@ export class ResonanceScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: ResonanceModel) {
     const a11y = StringManager.getInstance().getResonanceA11yStrings();
 
-    // Keyed on the phase, exactly as the "at resonance" badge is, so the
+    // Uses the model's own resonance test, as the "at resonance" badge does, so the
     // sentence and the badge can never disagree about where the peak is.
     const currentDetailsProperty = new DerivedProperty(
       [

@@ -31,7 +31,7 @@
 
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
-import { TIME_SPEED_MULTIPLIERS } from "../../ACPhasorConstants.js";
+import { TIME_SPEED_MULTIPLIERS, UNITY_POWER_FACTOR_PHASE_TOLERANCE_RADIANS } from "../../ACPhasorConstants.js";
 import { Phasor } from "../../common/model/Phasor.js";
 import { RlcCircuitModel } from "../../common/model/RlcCircuitModel.js";
 import { TimeModel } from "../../common/TimeModel.js";
@@ -57,6 +57,13 @@ export class PowerModel implements TModel {
 
   /** Power factor cos φ, in [−1, 1]; 1 at resonance, 0 for a purely reactive load. */
   public readonly powerFactorProperty: TReadOnlyProperty<number>;
+
+  /**
+   * Whether the phase is small enough to call the power factor unity. A test on
+   * the phase, not on closeness to f₀: a heavily resistive load sits near unity
+   * over a wide band of frequencies.
+   */
+  public readonly isUnityPowerFactorProperty: TReadOnlyProperty<boolean>;
 
   /**
    * The power triangle's three sides as phasors: P along the real axis, Q along
@@ -86,6 +93,11 @@ export class PowerModel implements TModel {
     );
 
     this.powerFactorProperty = new DerivedProperty([this.circuit.phaseProperty], (phase) => Math.cos(phase));
+
+    this.isUnityPowerFactorProperty = new DerivedProperty(
+      [this.circuit.phaseProperty],
+      (phase) => Math.abs(phase) < UNITY_POWER_FACTOR_PHASE_TOLERANCE_RADIANS,
+    );
 
     this.realPowerPhasorProperty = new DerivedProperty(
       [this.realPowerProperty],
@@ -148,6 +160,7 @@ export class PowerModel implements TModel {
     this.apparentPowerPhasorProperty.dispose();
     this.reactivePowerPhasorProperty.dispose();
     this.realPowerPhasorProperty.dispose();
+    this.isUnityPowerFactorProperty.dispose();
     this.powerFactorProperty.dispose();
     this.reactivePowerProperty.dispose();
     this.realPowerProperty.dispose();

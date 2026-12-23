@@ -17,6 +17,7 @@ import {
 import { Range, Vector2 } from "scenerystack/dot";
 import { ModelViewTransform2 } from "scenerystack/phetcommon";
 import { Node } from "scenerystack/scenery";
+import type { NumberDisplay } from "scenerystack/scenery-phet";
 import { describe, expect, it } from "vitest";
 import ACPhasorColors from "../src/ACPhasorColors.js";
 import { CAPACITANCE_RANGE_F, INDUCTANCE_RANGE_H } from "../src/ACPhasorConstants.js";
@@ -393,7 +394,7 @@ describe("Memory leak regression", () => {
         frequencyProperty,
         new Range(0.02, 5),
         new StringProperty("{{value}} Hz"),
-        { decimalPlaces: 2, logarithmic: true },
+        { logarithmic: true },
       );
       expect(frequencyProperty.hasListeners()).toBe(true);
 
@@ -417,6 +418,23 @@ describe("Memory leak regression", () => {
 
       readout.dispose();
       expect(valueProperty.hasListeners()).toBe(false);
+    });
+
+    it("ACPhasorReadout never shows a negative zero", () => {
+      const valueProperty = new Property(-0.0004);
+      const readout = new ACPhasorReadout(
+        new StringProperty("Phase"),
+        valueProperty,
+        new StringProperty("{{value}}°"),
+        new Range(-90, 90),
+        0,
+      );
+      const display = readout.children[1] as NumberDisplay;
+      expect(readout.accessibleParagraph).toBe("Phase 0°");
+      expect(display.valueStringProperty.value.replace(/[\u202a\u202c]/g, "")).toBe("0°");
+      valueProperty.value = -12.6;
+      expect(readout.accessibleParagraph).toBe("Phase -13°");
+      readout.dispose();
     });
 
     it("a zero phasor draws no arrow", () => {

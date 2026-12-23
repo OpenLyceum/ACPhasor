@@ -67,6 +67,18 @@ describe("PowerModel", () => {
     });
   });
 
+  it("calls the power factor unity by phase, even far from resonance", () => {
+    const model = new PowerModel();
+    const { circuit } = model;
+    circuit.resistanceProperty.value = 100;
+    circuit.source.frequencyProperty.value = 2 * circuit.resonantFrequencyProperty.value;
+    expect(circuit.isAtResonanceProperty.value).toBe(false);
+    expect(model.isUnityPowerFactorProperty.value).toBe(true);
+
+    circuit.resistanceProperty.value = 1;
+    expect(model.isUnityPowerFactorProperty.value).toBe(false);
+  });
+
   describe("far from resonance", () => {
     it("approaches zero real power as the load becomes purely reactive", () => {
       const model = new PowerModel();

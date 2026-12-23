@@ -135,7 +135,8 @@ export class IntroScreenView extends ScreenView {
     // The wedge goes on before the arrows so the arrows read over it.
     const voltageAngleProperty = new DerivedProperty([this.displayVoltageProperty], (voltage) => voltage.phase);
     const currentAngleProperty = new DerivedProperty([this.displayCurrentProperty], (current) => current.phase);
-    const phaseArc = new PhaseArcNode(voltageAngleProperty, currentAngleProperty, diagram.modelViewTransform, {
+    // Swept from I to V, so its sign is that of φ = arg Z, as on every other screen.
+    const phaseArc = new PhaseArcNode(currentAngleProperty, voltageAngleProperty, diagram.modelViewTransform, {
       modelRadius: DIAL_PHASE_ARC_RADIUS,
       stroke: currentColorProperty,
     });
@@ -300,7 +301,6 @@ export class IntroScreenView extends ScreenView {
       AC_FREQUENCY_RANGE_HZ,
       labels.hertzPatternStringProperty,
       {
-        decimalPlaces: 2,
         logarithmic: true,
         accessibleName: a11y.controls.frequencyStringProperty,
       },
@@ -328,10 +328,7 @@ export class IntroScreenView extends ScreenView {
       [model.impedanceProperty],
       (impedance) => impedance.magnitude,
     );
-    const phaseDegreesProperty = new DerivedProperty(
-      [model.phaseDifferenceProperty],
-      (phaseDifference) => (phaseDifference * 180) / Math.PI,
-    );
+    const phaseDegreesProperty = new DerivedProperty([model.phaseProperty], (phase) => (phase * 180) / Math.PI);
     this.disposables.push(impedanceMagnitudeProperty, phaseDegreesProperty, this.circuit);
     const readoutRows = [
       new ACPhasorReadout(
@@ -408,7 +405,7 @@ export class IntroScreenView extends ScreenView {
     this.addChild(resetAllButton);
 
     // Hold a fixed number of cycles on screen. Across the frequency range one
-    // period runs from 0.2 s to 50 s, so a window fixed in seconds would show a
+    // period runs from 0.2 s to over a minute, so a window fixed in seconds would show a
     // picket fence at one end and a flat line at the other.
     this.disposables.push(
       Multilink.multilink([model.source.frequencyProperty], (frequency) => {
@@ -451,7 +448,6 @@ export class IntroScreenView extends ScreenView {
 
   /** Position the rotating display phasors for the current drive phase. */
   private updatePhasorClock(): void {
-    const time = this.model.timer.timeProperty.value;
     const drivePhase = this.model.source.drivePhaseProperty.value;
     const angularFrequency = this.model.source.angularFrequencyProperty.value;
     const voltage = this.model.voltagePhasorProperty.value;
@@ -464,7 +460,7 @@ export class IntroScreenView extends ScreenView {
     this.displayVoltageProperty.value = new Phasor(voltageLength, voltage.phase + drivePhase);
     this.displayCurrentProperty.value = new Phasor(currentLength, current.phase + drivePhase);
 
-    this.scope.setCursorTime(time, drivePhase);
+    this.scope.setCursorTime(drivePhase / angularFrequency);
 
     this.circuit.setState(this.model.currentPhasorProperty.value, angularFrequency, drivePhase);
   }

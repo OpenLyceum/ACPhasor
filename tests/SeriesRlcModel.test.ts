@@ -98,14 +98,17 @@ describe("SeriesRlcModel", () => {
       expect(model.isAtResonanceProperty.value).toBe(false);
     });
 
-    it("agrees with the phase readout rather than with a fixed band in ohms", () => {
-      // A tolerance in ohms would mean something different at R = 1 than at
-      // R = 100; a tolerance in phase means the same thing at both.
+    it("marks the same narrow band around f₀ whatever the resistance", () => {
+      // A tolerance in phase would widen with R until it covered every frequency.
       const model = new SeriesRlcModel();
       for (const resistance of [1, 100]) {
         model.resistanceProperty.value = resistance;
         model.source.frequencyProperty.value = model.resonantFrequencyProperty.value;
         expect(model.isAtResonanceProperty.value).toBe(true);
+        for (const ratio of [0.95, 1.05, 5]) {
+          model.source.frequencyProperty.value = model.resonantFrequencyProperty.value * ratio;
+          expect(model.isAtResonanceProperty.value).toBe(false);
+        }
       }
     });
   });

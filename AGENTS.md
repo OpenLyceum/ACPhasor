@@ -36,7 +36,7 @@ Forked from `SceneryStackTemplate`.
 | `src/common/view/FrequencyResponseNode.ts` | Bamboo chart of a quantity vs. *frequency* on a log axis, with operating-point marker, f₀ line and half-power band |
 | `src/common/view/axisScale.ts` | The 1–2–5 `niceStep` / `formatTickValue` pair both charts scale their axes with |
 | `src/common/view/graph/ConfigurableGraph.ts` | Draggable/resizable/zoomable Y-vs-X explorer (ported from Resonance): user picks each axis via combo box, plot auto-scales with a fading trail. `step()` feeds it one sample per frame via `addDataPoint()`. Sibling files: `PlottableProperty`, `GraphDataManager`, `GraphControlsPanel`, `GraphInteractionHandler` |
-| `src/common/view/ACPhasorNumberControl.ts` | Pre-themed `NumberControl` (dark-panel title + light value badge + units pattern); `logarithmic` for decade-spanning ranges |
+| `src/common/view/ACPhasorNumberControl.ts` | Pre-themed `NumberControl` (dark-panel title + light value badge + units pattern); `logarithmic` for decade-spanning ranges. It writes only values its readout shows in full, plus an exact `snapValueProperty` (f₀ on the RLC screens) |
 | `src/common/view/ACPhasorReadout.ts` | One "label + value badge" row for info panels |
 | `src/common/view/CircuitDiagramNode.ts` | Pictorial single-loop circuit: wire, source, element slots, flowing charge |
 | `src/common/view/CircuitElementNode.ts` | Base class for the pictorial elements (terminal convention) |
@@ -160,7 +160,9 @@ suite in `tests/memory-leak.test.ts` is what holds that line. Two rules:
 - **`PhasorDiagramNode`** builds the complex-plane transform; pass its
   `modelViewTransform` to each **`PhasorNode`**, **`PhasorChainNode`** or
   **`PhaseArcNode`** you `addChild`. **`WaveformNode`** is an imperative scope — call
-  `setTrace(i, A, ω, φ)` on change and `setCursorTime(t)` in `step`.
+  `setTrace(i, A, ω, φ)` on change and `setCursorTime(Θ/ω)` in `step`, with Θ the source's
+  drive phase. The curves never depend on the playhead; elapsed time would put the dots off
+  them after a frequency change.
 
 #### Drawing a sum: `PhasorChainNode`
 
@@ -201,7 +203,7 @@ it. All three should be preserved in new scopes:
   numbers. Prefer a fixed `maxAmplitude` where the signal has a known bound (source
   voltage); reserve `autoScale` for signals that span decades (current through a reactance).
 - **`setTimeWindow(seconds)` keeps a fixed number of cycles on screen.** Drive it from
-  the frequency (`SCOPE_PERIODS_SHOWN / f`): across the 0.02–5 Hz range a window fixed in
+  the frequency (`SCOPE_PERIODS_SHOWN / f`): across the 0.015–5 Hz range a window fixed in
   seconds shows a flat line at one end and a picket fence at the other.
 
 Pass `traces` to plot several signals at once. A trace with `axis: "right"` is read
@@ -222,7 +224,7 @@ power, and the two shaded colors separate energy delivered from energy handed ba
 #### `FrequencyResponseNode`
 
 The same three rules, one axis over: the horizontal axis is **log₁₀(frequency)** rather
-than time, so each decade of the 0.02–5 Hz range gets equal width and the sub-hertz region
+than time, so each decade of the 0.015–5 Hz range gets equal width and the sub-hertz region
 where every resonance lives is legible. Also imperative — `setCurve(f => …)` resamples,
 `setMarkerFrequency(f)` slides the operating point along the curve, `setResonantFrequency`
 and `setBand` mark f₀ and the half-power band.
@@ -235,7 +237,7 @@ computing f₀ ± Δf/2 — the two agree only at high Q, and this sim's L–C r
 below that.
 
 Physics defaults and ranges (amplitude, frequency, R/L/C) live in `ACPhasorConstants.ts`.
-The frequency range spans 2.4 decades, so its control is built with
+The frequency range spans 2.5 decades, so its control is built with
 `ACPhasorNumberControl`'s `logarithmic: true` — the slider then divides the range by ratio
 rather than by difference, and the sub-hertz region where every resonance lives gets as
 much travel as the top end.
@@ -247,7 +249,8 @@ purpose-built charts above. The user picks which physical quantity goes on each 
 via two combo boxes in the `(Y vs X)` title bar; the plot auto-scales (10% padding,
 nice-number ticks) and draws a fading trail of recent points. Wheel/pinch zoom,
 drag-to-pan, per-axis zoom, header drag, and corner resize are all built in. A
-double-click or the ↻ button returns to auto-scale.
+double-click or the ↻ button returns to auto-scale; every other zoom or pan, buttons
+included, turns auto-scale off. Repeated samples are skipped, so idle frames cost nothing.
 
 Unlike `WaveformNode`/`FrequencyResponseNode` it takes **arbitrary** data: build a
 `PlottableProperty[]` (`{ name, property, unit? }`) from any live `TReadOnlyProperty<number>`
@@ -377,7 +380,9 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 | `tests/PowerModel.test.ts` | P/Q/S, power factor, and P as the *numerically integrated* average of v·i |
 | `tests/WaveformNode.test.ts` | Frozen footprint under rescale / retune, independent y-axes, offset + shaded traces |
 | `tests/FrequencyResponseNode.test.ts` | Frozen footprint under curve rescale, marker travel, band and non-finite samples |
-| `tests/ACPhasorNumberControl.test.ts` | The logarithmic-slider bridge, including both ends of the range |
+| `tests/ACPhasorNumberControl.test.ts` | The logarithmic-slider bridge, the arrow buttons, and reaching f₀ at low and high Q |
+| `tests/ConfigurableGraph.test.ts` | Zoom/pan buttons, sampling, auto-scale, drag and resize in a scaled window, reset |
+| `tests/ScreenViews.test.ts` | Whole screen views: scope dots, curves and phase against the model after a frequency change and reset |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression for every screen model, plus listener-detach checks for the view nodes that link model Properties |
 | `tests/fuzz/fuzz.spec.ts` | Optional Playwright fuzz smoke via joist `?fuzz` |
 | `playwright.config.ts` | Chromium project + Vite webServer for fuzz |
